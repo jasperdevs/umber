@@ -26,7 +26,7 @@ jobs:
           - { os: windows-11-arm, name: Windows Arm }
           - { os: ubuntu-22.04, name: Linux x64 }
           - { os: ubuntu-22.04-arm, name: Linux Arm }
-          - { os: macos-15, name: Mac }
+          - { os: macos-15-intel, name: Mac }
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
     timeout-minutes: 45

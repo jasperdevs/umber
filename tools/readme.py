@@ -32,4 +32,5 @@ for page in ("paintings", "look"):
     for _ in range(40):
         if out.exists(): break
         time.sleep(.5)
+    subprocess.run([str(pathlib.Path(sys.argv[2]).resolve().with_name("umber-cli.exe")), "quit"], env=env)
     time.sleep(.5); im = Image.open(out).convert("RGB"); print(page, im.size); im.save(to / f"{page}.webp", quality=88, method=6)

@@ -3,9 +3,18 @@
   "title": "Café Terrace at Night",
   "top": 0.38
  },
+ "Q1044742": {
+  "edge": 0.018,
+  "title": "A Sunday Afternoon on the Island of La Grande Jatte"
+ },
  "Q1065493": {
   "edge": 0.03,
   "title": "Ophelia",
+  "top": 0.6
+ },
+ "Q11747764": {
+  "edge": 0.03,
+  "title": "Landscape with the Good Samaritan",
   "top": 0.6
  },
  "Q1212098": {
@@ -15,6 +24,10 @@
  "Q1212937": {
   "title": "The Ambassadors",
   "top": 0.02
+ },
+ "Q1219263": {
+  "title": "The Sleeping Gypsy",
+  "top": 0.28
  },
  "Q1633898": {
   "drop": true,
@@ -28,6 +41,10 @@
   "title": "The Milkmaid",
   "top": 0.08
  },
+ "Q1752990": {
+  "title": "The Death of Socrates",
+  "top": 0.4
+ },
  "Q1787460": {
   "title": "Watson and the Shark",
   "top": 0.35
@@ -35,6 +52,10 @@
  "Q185372": {
   "title": "Girl with a Pearl Earring",
   "top": 0.2
+ },
+ "Q19057570": {
+  "drop": true,
+  "title": "Street in Marly"
  },
  "Q194137": {
   "title": "The Sea of Ice",
@@ -47,6 +68,14 @@
  "Q2146810": {
   "title": "The Skating Minister",
   "top": 0.25
+ },
+ "Q2200610": {
+  "edge": 0.01,
+  "title": "The Yellow House"
+ },
+ "Q22443298": {
+  "title": "Stetind in Fog",
+  "top": 0.35
  },
  "Q2270291": {
   "edge": 0.02,
@@ -66,24 +95,57 @@
   "top": 0.3
  },
  "Q2448065": {
+  "drop": true,
   "title": "Christ Among the Doctors",
   "top": 0.3
+ },
+ "Q25396225": {
+  "edge": 0.015,
+  "title": "The Chess players"
  },
  "Q2571560": {
   "title": "The Angelus",
   "top": 0.4
  },
+ "Q26164546": {
+  "title": "Eugène Manet on Isle of Wight",
+  "top": 0.2
+ },
  "Q2715353": {
   "title": "Saint Jerome in His Study",
   "top": 0.45
+ },
+ "Q3210841": {
+  "drop": true,
+  "title": "The Death of Seneca"
  },
  "Q328523": {
   "title": "Impression, Sunrise",
   "top": 0.35
  },
+ "Q3320114": {
+  "title": "Monarch of the Glen",
+  "top": 0.08
+ },
  "Q3503317": {
   "edge": 0.02,
   "title": "The Duel After the Masquerade"
+ },
+ "Q3663892": {
+  "title": "The Polish Rider",
+  "top": 0.15
+ },
+ "Q3842606": {
+  "drop": true,
+  "title": "The Virgin of Carmel"
+ },
+ "Q4112530": {
+  "edge": 0.032,
+  "title": "Knight at the Crossroads"
+ },
+ "Q4464287": {
+  "title": "Work",
+  "top": 0.8
  },
  "Q45130": {
   "edge": [
@@ -106,6 +168,10 @@
   "title": "Bal du moulin de la Galette",
   "top": 0.5
  },
+ "Q6903107": {
+  "edge": 0.03,
+  "title": "Mont Sainte-Victoire and the Viaduct of the Arc River Valley"
+ },
  "Q698219": {
   "edge": 0.02,
   "title": "The Gloomy Day"
@@ -114,8 +180,21 @@
   "title": "The Kiss",
   "top": 0.08
  },
+ "Q7581196": {
+  "title": "Springtime",
+  "top": 0.5
+ },
  "Q766782": {
   "title": "The Jewish Bride",
   "top": 0.25
+ },
+ "Q7740671": {
+  "drop": true,
+  "edge": 0.055,
+  "title": "The House of the Deaf Woman and the Belfry at Eragny"
+ },
+ "Q7767151": {
+  "drop": true,
+  "title": "The Subsiding of the Waters of the Deluge"
  }
 }
