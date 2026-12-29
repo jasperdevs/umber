@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Umber
+Comment=Great paintings as your wallpaper
+Exec=umber
+Icon=umber
+Terminal=false
+Categories=Utility;Graphics;
+Keywords=wallpaper;background;paintings;art;

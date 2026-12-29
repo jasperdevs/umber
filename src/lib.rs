@@ -1,0 +1,17 @@
+//! Umber hangs great paintings on your desktop. This is everything but the start of the program.
+pub mod catalog;
+pub mod cli;
+pub mod engine;
+pub mod ipc;
+pub mod picture;
+pub mod places;
+pub mod settings;
+pub mod startup;
+pub mod store;
+pub mod tray;
+pub mod wall;
+pub mod window;
+
+pub const NAME: &str = "Umber";
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+pub const REPOSITORY: &str = "https://github.com/jasperdevs/umber";

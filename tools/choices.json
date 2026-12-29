@@ -1,0 +1,121 @@
+{
+ "Q1025704": {
+  "title": "Café Terrace at Night",
+  "top": 0.38
+ },
+ "Q1065493": {
+  "edge": 0.03,
+  "title": "Ophelia",
+  "top": 0.6
+ },
+ "Q1212098": {
+  "title": "The Railway",
+  "top": 0.15
+ },
+ "Q1212937": {
+  "title": "The Ambassadors",
+  "top": 0.02
+ },
+ "Q1633898": {
+  "drop": true,
+  "title": "La Schiavona"
+ },
+ "Q1651874": {
+  "title": "A Philosopher Lecturing on the Orrery",
+  "top": 0.12
+ },
+ "Q167605": {
+  "title": "The Milkmaid",
+  "top": 0.08
+ },
+ "Q1787460": {
+  "title": "Watson and the Shark",
+  "top": 0.35
+ },
+ "Q185372": {
+  "title": "Girl with a Pearl Earring",
+  "top": 0.2
+ },
+ "Q194137": {
+  "title": "The Sea of Ice",
+  "top": 0.55
+ },
+ "Q212616": {
+  "title": "The Raft of the Medusa",
+  "top": 0.35
+ },
+ "Q2146810": {
+  "title": "The Skating Minister",
+  "top": 0.25
+ },
+ "Q2270291": {
+  "edge": 0.02,
+  "title": "Basket of Fruit",
+  "top": 0.8
+ },
+ "Q23008305": {
+  "title": "Portrait of the Artist's Sisters Playing Chess",
+  "top": 0.2
+ },
+ "Q2354080": {
+  "title": "Christ in the Wilderness",
+  "top": 0.33
+ },
+ "Q241455": {
+  "title": "The Battle of Alexander at Issus",
+  "top": 0.3
+ },
+ "Q2448065": {
+  "title": "Christ Among the Doctors",
+  "top": 0.3
+ },
+ "Q2571560": {
+  "title": "The Angelus",
+  "top": 0.4
+ },
+ "Q2715353": {
+  "title": "Saint Jerome in His Study",
+  "top": 0.45
+ },
+ "Q328523": {
+  "title": "Impression, Sunrise",
+  "top": 0.35
+ },
+ "Q3503317": {
+  "edge": 0.02,
+  "title": "The Duel After the Masquerade"
+ },
+ "Q45130": {
+  "edge": [
+   0.0,
+   0.0,
+   0.025,
+   0.0
+  ],
+  "title": "The Geographer"
+ },
+ "Q59815": {
+  "title": "The Old Musician",
+  "top": 0.12
+ },
+ "Q603751": {
+  "title": "The Peasant Wedding",
+  "top": 0.42
+ },
+ "Q683274": {
+  "title": "Bal du moulin de la Galette",
+  "top": 0.5
+ },
+ "Q698219": {
+  "edge": 0.02,
+  "title": "The Gloomy Day"
+ },
+ "Q698487": {
+  "title": "The Kiss",
+  "top": 0.08
+ },
+ "Q766782": {
+  "title": "The Jewish Bride",
+  "top": 0.25
+ }
+}

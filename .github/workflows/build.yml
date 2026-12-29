@@ -1,0 +1,97 @@
+name: Build
+
+# Tests, packages and tries Umber on every system. A tag such as v0.1.0 also publishes it.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows x64 }
+          - { os: windows-11-arm, name: Windows Arm }
+          - { os: ubuntu-22.04, name: Linux x64 }
+          - { os: ubuntu-22.04-arm, name: Linux Arm }
+          - { os: macos-15, name: Mac }
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.name }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUST: 1.95.0
+    steps:
+      - uses: actions/checkout@v5
+      - name: Get Rust
+        run: |
+          rustup toolchain install "$RUST" --profile minimal -c clippy
+          rustup default "$RUST"
+      - name: Test
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+      - name: Package
+        run: |
+          if [ "$RUNNER_OS" = Windows ] && [ ! -e "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]; then choco install innosetup -y --no-progress; fi
+          bash pack/pack.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Packages-${{ matrix.name }}
+          path: dist/
+          if-no-files-found: error
+      - name: Install, use and remove it
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -q
+            sudo apt-get install -yq xvfb openbox imagemagick dbus-x11 desktop-file-utils libgl1 libegl1 libgl1-mesa-dri libxkbcommon-x11-0 libxcursor1 libxi6
+            xvfb-run -a -s '-screen 0 1600x900x24' dbus-run-session -- bash -c 'openbox & sleep 1; bash pack/try.sh'
+          else
+            bash pack/try.sh
+          fi
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: Pictures-${{ matrix.name }}
+          path: pictures/
+          if-no-files-found: ignore
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: Packages-*
+          path: packages
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          grep -q "^version = \"$version\"" Cargo.toml
+          awk "/^## $version/{on=1;next} /^## /{on=0} on" CHANGELOG.md > notes.md
+          [ -s notes.md ]
+          cd packages; ls -l; [ "$(ls | wc -l)" = 9 ]
+          sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Umber $version" --notes-file ../notes.md *
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
