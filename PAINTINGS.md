@@ -1,6 +1,6 @@
 # The paintings
 
-Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Commons, which the link opens. The painters died before 1956 and the paintings are from 1930 or before, so they are in the public domain in the United States, and in most other countries.
+Umber has 158 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Commons, which the link opens. The painters died before 1956 and the paintings are from 1930 or before, so they are in the public domain in the United States, and in most other countries.
 
 
 ## Ivan Aivazovsky
@@ -31,6 +31,10 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 
 - [Saint Francis in the Desert](https://commons.wikimedia.org/wiki/File:Giovanni_Bellini_-_Saint_Francis_in_the_Desert_-_Google_Art_Project.jpg), 1480, The Frick Collection
 
+## Albert Bierstadt
+
+- [The Rocky Mountains, Lander's Peak](https://commons.wikimedia.org/wiki/File:1863_-_bierstadt_landers_peak.jpg), 1863, The Met, New York
+
 ## Karl Bryullov
 
 - [The Last Day of Pompeii](https://commons.wikimedia.org/wiki/File:Karl_Brullov_-_The_Last_Day_of_Pompeii_-_Google_Art_Project.jpg), 1833, Russian Museum
@@ -53,7 +57,12 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 
 ## Paul Cézanne
 
+- [House in Provence](https://commons.wikimedia.org/wiki/File:Maison_devant_la_Sainte-Victoire_pr%C3%A8s_de_Gardanne%2C_par_Paul_C%C3%A9zanne%2C_Indianapolis_Museum_of_Art.jpg), 1885, Indianapolis Museum of Art
 - [Mont Sainte-Victoire seen from Bellevue](https://commons.wikimedia.org/wiki/File:Paul_C%C3%A9zanne_-_Mont_Sainte-Victoire_%28La_Montagne_Sainte-Victoire%29_-_BF13_-_Barnes_Foundation.jpg), 1890, Barnes Foundation
+
+## Frederic Edwin Church
+
+- [The Icebergs](https://commons.wikimedia.org/wiki/File:The_Icebergs_%28Frederic_Edwin_Church%29%2C_1861_%28color%29.jpg), 1861, Dallas Museum of Art
 
 ## Thomas Cole
 
@@ -67,6 +76,10 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 
 - [The Bridge at Narni](https://commons.wikimedia.org/wiki/File:Le_pont_de_Narni_-_Jean-Baptiste_Camille_Corot_-_Mus%C3%A9e_du_Louvre_Peintures_RF_1613_-_photo_2.jpg), 1826, Louvre
 
+## Johan Christian Dahl
+
+- [View from Stalheim](https://commons.wikimedia.org/wiki/File:Johan_Christian_Claussen_Dahl_%E2%80%93_View_from_Stalheim_%E2%80%93_Google_Art_Project.jpg), 1842, National Museum of Art, Architecture and Design
+
 ## Jacques-Louis David
 
 - [The Death of Seneca](https://commons.wikimedia.org/wiki/File:Jacques-Louis_David_-_The_Death_of_Seneca_-_WGA06041.jpg), 1773, Musée des Beaux-Arts de la ville de Paris
@@ -79,9 +92,11 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 
 - [The Bellelli Family](https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_The_Bellelli_Family_-_Google_Art_Project.jpg), 1863, Musée d'Orsay
 - [Interior](https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_Interior_-_Google_Art_Project.jpg), 1868, Philadelphia Museum of Art
+- [A Cotton Office in New Orleans](https://commons.wikimedia.org/wiki/File:Edgar_Germain_Hilaire_Degas_016.jpg), 1873, Musée des Beaux-Arts de Pau
 
 ## Eugène Delacroix
 
+- [Jewish Wedding in Morocco](https://commons.wikimedia.org/wiki/File:Noce_juive_dans_le_Maroc_-_Eug%C3%A8ne_Delacroix_-_Mus%C3%A9e_du_Louvre_Peintures_INV_3825_%3B_LP_4737.jpg), 1839, Louvre
 - [Entry of the Crusaders in Constantinople](https://commons.wikimedia.org/wiki/File:Prise_de_Constantinople_par_les_crois%C3%A9s_%2812_avril_1204%29_-_Eug%C3%A8ne_Delacroix_-_Mus%C3%A9e_du_Louvre_Peintures_INV_3821_%3B_LP_4674_-_apr%C3%A8s_restauration_2026.jpg), 1840, Louvre
 
 ## Joseph Wright of Derby
@@ -92,6 +107,10 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 ## Thomas Eakins
 
 - [Max Schmitt in a Single Scull](https://commons.wikimedia.org/wiki/File:Max_Schmitt_in_a_Single_Scull.jpg), 1871, The Met, New York
+
+## Christoffer Wilhelm Eckersberg
+
+- [A View through Three of the North-Western Arches of the Third Storey of the Coliseum](https://commons.wikimedia.org/wiki/File:C.W._Eckersberg_-_A_View_through_Three_Arches_of_the_Third_Storey_of_the_Colosseum_-_Google_Art_Project.jpg), 1815, National Gallery of Denmark
 
 ## Jan Brueghel the Elder
 
@@ -122,8 +141,10 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 
 ## Caspar David Friedrich
 
+- [Cairn in Snow](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Cairn_in_Snow_-_Google_Art_Project.jpg), 1807, Staatliche Kunstsammlungen Dresden
 - [The Abbey in the Oakwood](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Abtei_im_Eichwald_-_Google_Art_Project.jpg), 1809, Alte Nationalgalerie
 - [Two Men Contemplating the Moon](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Two_Men_Contemplating_the_Moon_-_Google_Art_Project.jpg), 1819, Staatliche Kunstsammlungen Dresden
+- [Moonrise over the Sea](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Mondaufgang_am_Meer_%281822%29.jpg), 1822, Alte Nationalgalerie
 - [Solitary Tree](https://commons.wikimedia.org/wiki/File:Der_einsame_Baum_-_Caspar_David_Friedrich_-_Alte_Nationalgalerie_W.S._52.jpg), 1822, Alte Nationalgalerie
 - [The Sea of Ice](https://commons.wikimedia.org/wiki/File:1823_Friedrich_Das_Eismeer_anagoria.JPG), 1823, Hamburger Kunsthalle
 - [The Watzmann](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_The_Watzmann_%281824-25%29.jpg), 1824, Alte Nationalgalerie
@@ -160,6 +181,10 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 - [The siesta (after Millet)](https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_The_siesta_%28after_Millet%29_-_Google_Art_Project.jpg), 1890, Musée d'Orsay
 - [White House at Night](https://commons.wikimedia.org/wiki/File:Whitehousenight.jpg), 1890, Hermitage Museum
 
+## El Greco
+
+- [View and Plan of Toledo](https://commons.wikimedia.org/wiki/File:El_Greco_-_View_and_Plan_of_Toledo_-_Google_Art_Project.jpg), 1610, El Greco Museum
+
 ## Antoine-Jean Gros
 
 - [Bonaparte Visiting the Plague Victims of Jaffa](https://commons.wikimedia.org/wiki/File:Antoine-Jean_Gros_-_Bonaparte_Visiting_the_Plague_Victims_of_Jaffa.jpeg), 1804, Louvre
@@ -194,6 +219,7 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 - [Music in the Tuileries](https://commons.wikimedia.org/wiki/File:MANET_-_M%C3%BAsica_en_las_Tuller%C3%ADas_%28National_Gallery%2C_Londres%2C_1862%29.jpg), 1862, Hugh Lane Gallery
 - [The Old Musician](https://commons.wikimedia.org/wiki/File:%C3%89douard_Manet_-_Le_Vieux_Musicien.jpg), 1862, National Gallery of Art, Washington
 - [The Railway](https://commons.wikimedia.org/wiki/File:Edouard_Manet_-_Le_Chemin_de_fer_-_Google_Art_Project.jpg), 1873, National Gallery of Art, Washington
+- [Argenteuil](https://commons.wikimedia.org/wiki/File:%C3%89douard_Manet_-_Argenteuil.jpg), 1874, Musée des Beaux-Arts de Tournai
 
 ## Jan Matejko
 
@@ -229,6 +255,7 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 
 ## Edvard Munch
 
+- [Evening on Karl Johan](https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_Evening_on_Karl_Johan_Street_%281892%29.jpg), 1892, KODE Art museums and composer homes
 - [Starry Night](https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_Starry_Night_%281893_Getty%29.jpg), 1893, J. Paul Getty Museum
 - [Dance of Life](https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_The_Dance_of_Life_-_NG.M.00941_-_National_Museum_of_Art%2C_Architecture_and_Design.jpg), 1900, National Museum of Art, Architecture and Design
 
@@ -283,6 +310,7 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 
 - [A Sunday Afternoon on the Island of La Grande Jatte](https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg), 1884, Art Institute of Chicago
 - [Bathers at Asnières](https://commons.wikimedia.org/wiki/File:Baigneurs_a_Asnieres.jpg), 1884, National Gallery, London
+- [The Circus Parade](https://commons.wikimedia.org/wiki/File:Georges_Seurat_066.jpg), 1887, The Met, New York
 
 ## Ivan Shishkin
 
@@ -300,6 +328,7 @@ Umber has 144 paintings. Each is cut to 3840 x 2160 from a scan on Wikimedia Com
 ## J. M. W. Turner
 
 - [Dido building Carthage](https://commons.wikimedia.org/wiki/File:Turner_-_Dido.jpg), 1815, National Gallery, London
+- [The Golden Bough](https://commons.wikimedia.org/wiki/File:%28Barcelona%29_The_Golden_Bough_-_Joseph_Mallord_William_Turner_-_Tate_Britain.jpg), 1834, Tate
 - [The Fighting Temeraire](https://commons.wikimedia.org/wiki/File:Turner%2C_J._M._W._-_The_Fighting_T%C3%A9m%C3%A9raire_tugged_to_her_last_Berth_to_be_broken.jpg), 1839, National Gallery, London
 - [Rain, Steam and Speed – The Great Western Railway](https://commons.wikimedia.org/wiki/File:J._M._W._Turner_-_Rain%2C_Steam_and_Speed_%E2%80%93_The_Great_Western_Railway.jpg), 1844, National Gallery, London
 
