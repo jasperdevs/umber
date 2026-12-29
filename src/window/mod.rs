@@ -144,6 +144,15 @@ pub fn run() -> i32 {
         Ok(()) => 0,
         Err(e) => {
             eprintln!("umber: The window could not open: {e}. Everything also works from the terminal, see umber --help");
+            #[cfg(windows)]
+            if std::env::var_os("UMBER_PICTURE").is_none() {
+                use windows::{Win32::UI::WindowsAndMessaging::{MB_ICONWARNING, MessageBoxW}, core::{HSTRING, w}};
+                let text = HSTRING::from(format!(
+                    "The window of Umber needs a graphics driver with OpenGL 2, and this computer has none that works.\n\n\
+                     A newer driver from the maker of your graphics card helps. Until then, the icon next to the clock and the umber command do everything.\n\n{e}"
+                ));
+                unsafe { MessageBoxW(None, &text, w!("Umber"), MB_ICONWARNING) };
+            }
             1
         }
     }

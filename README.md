@@ -80,6 +80,8 @@ umber list monet --json
 
 **Do all transitions work everywhere?** On Windows, on a Mac, and on small Linux desktops with X11. GNOME, KDE Plasma, Cinnamon, MATE, and Xfce change the picture themselves: some fade, others cut.
 
+**The window doesn't open.** It needs a graphics driver with OpenGL 2. Nearly every computer has one, but some virtual machines don't. The icon next to the clock and the commands work without it.
+
 **Can I have my old wallpaper back?** Yes. Open **General** and choose **Hang it**, or run `umber restore`.
 
 ## Uninstall

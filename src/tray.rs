@@ -223,8 +223,10 @@ mod system {
         menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem},
     };
 
+    type Shown = (TrayIcon, Vec<(Do, MenuItem)>);
+
     thread_local! {
-        static TRAY: RefCell<Option<(TrayIcon, Vec<(Do, MenuItem)>)>> = const { RefCell::new(None) };
+        static TRAY: RefCell<Option<Shown>> = const { RefCell::new(None) };
     }
 
     define_class!(
@@ -245,7 +247,7 @@ mod system {
         }
     );
 
-    fn build(a: &Answer) -> Option<(TrayIcon, Vec<(Do, MenuItem)>)> {
+    fn build(a: &Answer) -> Option<Shown> {
         let list = Menu::new();
         let mut items = Vec::new();
         for m in menu(a) {

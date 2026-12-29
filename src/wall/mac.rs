@@ -26,7 +26,7 @@ fn list(mtm: MainThreadMarker) -> Vec<(Screen, Retained<NSScreen>)> {
         .enumerate()
         .map(|(i, s)| {
             let f = s.frame();
-            let id = format!("{} {}", unsafe { s.localizedName() }, i + 1);
+            let id = format!("{} {}", s.localizedName(), i + 1);
             (Screen { id, x: f.origin.x as i32, y: f.origin.y as i32, width: f.size.width as u32, height: f.size.height as u32 }, s)
         })
         .collect()

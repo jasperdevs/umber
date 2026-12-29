@@ -218,12 +218,16 @@ impl Engine {
             Ask::Set { name, value } => {
                 let old = self.state.settings.clone();
                 self.state.settings.set(name, value)?;
+                if name == "startup" {
+                    // Also when it was on already, because until the welcome page is done nothing is written.
+                    self.state.welcomed = true;
+                    return startup::set(value == "on");
+                }
                 if self.state.settings == old {
                     return Ok(());
                 }
                 match name.as_str() {
                     "every" => self.wait_again(),
-                    "startup" => startup::set(value == "on")?,
                     "dim" => self.again("fade", 400)?,
                     "screens" => self.again("fade", 400)?,
                     "which" => {
