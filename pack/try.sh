@@ -4,6 +4,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."; mkdir -p pictures; bad=0
 ok() { date +%T; if [ "$1" = 0 ]; then echo "ok      $2"; else echo "FAILED  $2"; bad=1; fi; }
 os=$(uname -s)
+command -v timeout > /dev/null || timeout() { shift; "$@"; }
 shot() {
     case $os in
     Darwin) screencapture -x "pictures/$1.png" ;;
@@ -25,6 +26,7 @@ esac
 running() { case $os in MINGW*|MSYS*) tasklist | grep -i '^umber.exe' ;; *) ps ax -o pid=,rss=,time=,args= | grep '[u]mber background' ;; esac; }
 "$umber" --version; ok $? "it says its version"
 [ "$("$umber" list | wc -l)" -ge 100 ]; ok $? "it lists 100 paintings or more"
+shot 0-before
 "${umber%.com}" background > background.log 2>&1 &
 sleep 4
 "$umber" settings startup on; ok $? "start with the computer"

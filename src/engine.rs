@@ -384,6 +384,7 @@ impl Running {
                     // Looks at the clock itself at least once a minute, because a sleeping computer doesn't count the seconds.
                     let more = engine.state.welcomed && engine.fetch_one_more();
                     let wait = if more { 1 } else if engine.state.paused || engine.state.due == 0 { 60 } else { engine.state.due.saturating_sub(seconds_now()).clamp(1, 60) };
+                    crate::picture::give_back_memory();
                     match receive.recv_timeout(Duration::from_secs(wait)) {
                         Ok((Ask::Quit, reply)) => {
                             if let Some(r) = reply {

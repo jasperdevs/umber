@@ -3,9 +3,21 @@
   "title": "Café Terrace at Night",
   "top": 0.38
  },
+ "Q104443853": {
+  "drop": true,
+  "title": "Landscape with the Port of Santa Marinella"
+ },
  "Q1044742": {
   "edge": 0.018,
   "title": "A Sunday Afternoon on the Island of La Grande Jatte"
+ },
+ "Q104759993": {
+  "by": "Józef Chełmoński",
+  "title": "Cranes"
+ },
+ "Q106356973": {
+  "by": "John Singer Sargent",
+  "title": "On His Holidays, Norway"
  },
  "Q1065493": {
   "edge": 0.03,
@@ -16,6 +28,22 @@
   "edge": 0.03,
   "title": "Landscape with the Good Samaritan",
   "top": 0.6
+ },
+ "Q11853630": {
+  "edge": 0.012,
+  "title": "Washing on the Ice"
+ },
+ "Q11889613": {
+  "title": "Burning the Brushwood",
+  "top": 0.6
+ },
+ "Q119026559": {
+  "edge": 0.035,
+  "title": "The Sun Setting through Vapour"
+ },
+ "Q119592196": {
+  "by": "Józef Chełmoński",
+  "title": "Summer Evening"
  },
  "Q1212098": {
   "title": "The Railway",
@@ -28,6 +56,18 @@
  "Q1219263": {
   "title": "The Sleeping Gypsy",
   "top": 0.28
+ },
+ "Q125352276": {
+  "drop": true,
+  "title": "Song of Bohemia"
+ },
+ "Q137828402": {
+  "by": "John Singer Sargent",
+  "title": "The Birthday Party"
+ },
+ "Q15295671": {
+  "title": "The Tower of Babel",
+  "top": 0.3
  },
  "Q1633898": {
   "drop": true,
@@ -45,9 +85,17 @@
   "title": "The Death of Socrates",
   "top": 0.4
  },
+ "Q17611907": {
+  "edge": 0.02,
+  "title": "Antony and Cleopatra"
+ },
  "Q1787460": {
   "title": "Watson and the Shark",
   "top": 0.35
+ },
+ "Q1799047": {
+  "edge": 0.02,
+  "title": "La Pâtisserie Gloppe"
  },
  "Q185372": {
   "title": "Girl with a Pearl Earring",
@@ -61,6 +109,42 @@
   "title": "The Sea of Ice",
   "top": 0.55
  },
+ "Q19900537": {
+  "drop": true,
+  "title": "The Dead Abel"
+ },
+ "Q19904831": {
+  "edge": 0.015,
+  "title": "Whalers"
+ },
+ "Q19913070": {
+  "drop": true,
+  "title": "Catania and Mount Etna"
+ },
+ "Q20178788": {
+  "edge": 0.02,
+  "title": "Still Life with Apples"
+ },
+ "Q20180844": {
+  "title": "Man with a Hoe",
+  "top": 0.05
+ },
+ "Q20188792": {
+  "title": "Mound of Butter",
+  "top": 0.3
+ },
+ "Q20188839": {
+  "by": "John Singer Sargent",
+  "title": "Setting Out to Fish"
+ },
+ "Q20792387": {
+  "drop": true,
+  "title": "The Nyländska Jaktklubben Harbour in Helsinki"
+ },
+ "Q20816550": {
+  "by": "Paul Klee",
+  "title": "Fish Magic"
+ },
  "Q212616": {
   "title": "The Raft of the Medusa",
   "top": 0.35
@@ -72,6 +156,10 @@
  "Q2200610": {
   "edge": 0.01,
   "title": "The Yellow House"
+ },
+ "Q2203407": {
+  "drop": true,
+  "title": "Trompe l'oeil. The reverse of a framed painting."
  },
  "Q22443298": {
   "title": "Stetind in Fog",
@@ -86,9 +174,25 @@
   "title": "Portrait of the Artist's Sisters Playing Chess",
   "top": 0.2
  },
+ "Q23458843": {
+  "by": "Józef Chełmoński",
+  "title": "Storks"
+ },
  "Q2354080": {
   "title": "Christ in the Wilderness",
   "top": 0.33
+ },
+ "Q23700473": {
+  "drop": true,
+  "title": "A Limekiln, Possibly at Briton Ferry in South Wales"
+ },
+ "Q24018830": {
+  "title": "Breakfast",
+  "top": 0.15
+ },
+ "Q24020423": {
+  "title": "The Sower (Sower at Sunset)",
+  "top": 0.1
  },
  "Q241455": {
   "title": "The Battle of Alexander at Issus",
@@ -102,6 +206,10 @@
  "Q25396225": {
   "edge": 0.015,
   "title": "The Chess players"
+ },
+ "Q25445073": {
+  "drop": true,
+  "title": "The Wreck of a Transport Ship"
  },
  "Q2571560": {
   "title": "The Angelus",
@@ -127,6 +235,10 @@
   "title": "Monarch of the Glen",
   "top": 0.08
  },
+ "Q3425144": {
+  "edge": 0.02,
+  "title": "Stag at Sharkey's"
+ },
  "Q3503317": {
   "edge": 0.02,
   "title": "The Duel After the Masquerade"
@@ -135,9 +247,18 @@
   "title": "The Polish Rider",
   "top": 0.15
  },
+ "Q3793240": {
+  "edge": 0.025,
+  "title": "The Channel at Gravelines, Evening",
+  "top": 0.5
+ },
  "Q3842606": {
   "drop": true,
   "title": "The Virgin of Carmel"
+ },
+ "Q3888850": {
+  "drop": true,
+  "title": "Murnau, Landscape with a Tower"
  },
  "Q4112530": {
   "edge": 0.032,
@@ -163,6 +284,10 @@
  "Q603751": {
   "title": "The Peasant Wedding",
   "top": 0.42
+ },
+ "Q61977153": {
+  "name": "Summer",
+  "title": "Summer"
  },
  "Q683274": {
   "title": "Bal du moulin de la Galette",

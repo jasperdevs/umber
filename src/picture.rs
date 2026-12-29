@@ -124,6 +124,25 @@ pub fn between(old: &Picture, new: &Picture, kind: &str, t: f32, out: &mut [u8])
     }
 }
 
+/// A painting takes 33 MB while it is on its way to the wall. This asks the system to take that back afterwards, because Linux and macOS
+/// would keep it for later. Windows does it by itself.
+pub fn give_back_memory() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    {
+        unsafe extern "C" {
+            fn malloc_trim(keep: usize) -> i32;
+        }
+        unsafe { malloc_trim(0) };
+    }
+    #[cfg(target_os = "macos")]
+    {
+        unsafe extern "C" {
+            fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize;
+        }
+        unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) };
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
