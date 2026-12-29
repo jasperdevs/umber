@@ -139,7 +139,16 @@ pub fn run() -> i32 {
     if let Some((w, h)) = std::env::var("UMBER_SIZE").ok().as_deref().and_then(|s| s.split_once('x')).and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?))) {
         viewport = viewport.with_inner_size(vec2(w, h));
     }
-    let options = eframe::NativeOptions { viewport, centered: true, persist_window: false, ..Default::default() };
+    #[allow(unused_mut)]
+    let mut options = eframe::NativeOptions { viewport, centered: true, persist_window: false, ..Default::default() };
+    #[cfg(target_os = "macos")]
+    {
+        // Info.plist keeps the part in the menu bar out of the Dock. The window belongs there.
+        use winit::platform::macos::{ActivationPolicy, EventLoopBuilderExtMacOS};
+        options.event_loop_builder = Some(Box::new(|b| {
+            b.with_activation_policy(ActivationPolicy::Regular);
+        }));
+    }
     match eframe::run_native(NAME, options, Box::new(move |cc| Ok(Box::new(App::new(cc, answer, first))))) {
         Ok(()) => 0,
         Err(e) => {
