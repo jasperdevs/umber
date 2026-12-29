@@ -10,12 +10,12 @@ use std::{
 };
 use windows::{
     Win32::{
-        Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, SIZE, WPARAM},
+        Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM},
         Graphics::{
             Dwm::DwmFlush,
             Gdi::{
-                BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, CreateCompatibleDC, CreateDIBSection, CreateEllipticRgn, CreateRectRgn, DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint, GdiFlush, GetDC,
-                HBITMAP, HDC, HGDIOBJ, PAINTSTRUCT, ReleaseDC, SRCCOPY, ScreenToClient, SelectObject, SetWindowRgn,
+                BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, CreateCompatibleDC, CreateDIBSection, CreateEllipticRgn, CreateRectRgn, DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint, GdiFlush, GetDC, GetMonitorInfoW,
+                HBITMAP, HDC, HGDIOBJ, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow, PAINTSTRUCT, ReleaseDC, SRCCOPY, ScreenToClient, SelectObject, SetWindowRgn,
             },
         },
         System::{
@@ -25,9 +25,9 @@ use windows::{
         UI::{
             Shell::{DWPOS_FILL, DesktopWallpaper, IDesktopWallpaper, QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN, SHQueryUserNotificationState},
             WindowsAndMessaging::{
-                CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, EnumWindows, FindWindowExW, FindWindowW, GWLP_USERDATA, GetWindowLongPtrW, LWA_ALPHA, MSG, PM_REMOVE, PeekMessageW, RegisterClassW,
+                CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, EnumWindows, FindWindowExW, FindWindowW, GWL_EXSTYLE, GWL_STYLE, GWLP_USERDATA, GetForegroundWindow, GetWindowLongPtrW, GetWindowLongW, GetWindowRect, IsWindowVisible, IsZoomed, LWA_ALPHA, MSG, PM_REMOVE, PeekMessageW, RegisterClassW,
                 SMTO_NORMAL, SW_SHOWNA, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SendMessageTimeoutW, SetLayeredWindowAttributes, SetWindowLongPtrW, SetWindowPos, ShowWindow, WM_ERASEBKGND, WM_PAINT, WNDCLASSW,
-                WS_CHILD, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TRANSPARENT,
+                WS_CAPTION, WS_CHILD, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TRANSPARENT,
             },
         },
     },
@@ -77,7 +77,34 @@ pub fn current() -> Vec<PathBuf> {
 }
 
 pub fn busy() -> bool {
-    unsafe { SHQueryUserNotificationState() }.is_ok_and(|s| s == QUNS_BUSY || s == QUNS_RUNNING_D3D_FULL_SCREEN || s == QUNS_PRESENTATION_MODE)
+    match unsafe { SHQueryUserNotificationState() } {
+        Ok(s) if s == QUNS_RUNNING_D3D_FULL_SCREEN || s == QUNS_PRESENTATION_MODE => true,
+        // Windows also says this about apps with a hidden window as large as the screen, such as Roblox Studio.
+        Ok(s) if s == QUNS_BUSY => fills_screen(unsafe { GetForegroundWindow() }),
+        _ => false,
+    }
+}
+
+/// This window has no title bar, isn't just maximized, and covers its whole screen.
+fn fills_screen(front: HWND) -> bool {
+    unsafe {
+        if front.is_invalid() || IsZoomed(front).as_bool() || !IsWindowVisible(front).as_bool() {
+            return false;
+        }
+        let style = GetWindowLongW(front, GWL_STYLE) as u32;
+        let extra = GetWindowLongW(front, GWL_EXSTYLE) as u32;
+        if style & WS_CAPTION.0 == WS_CAPTION.0 || extra & WS_EX_TOOLWINDOW.0 != 0 {
+            return false;
+        }
+        let mut screen = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let mut r = RECT::default();
+        GetWindowRect(front, &mut r).is_ok()
+            && GetMonitorInfoW(MonitorFromWindow(front, MONITOR_DEFAULTTONEAREST), &mut screen).as_bool()
+            && r.left <= screen.rcMonitor.left
+            && r.top <= screen.rcMonitor.top
+            && r.right >= screen.rcMonitor.right
+            && r.bottom >= screen.rcMonitor.bottom
+    }
 }
 
 pub fn note() -> Option<&'static str> {
@@ -391,4 +418,31 @@ pub fn hang(what: &[Hang], transition: &str, ms: u64) -> Result<(), String> {
         std::thread::sleep(Duration::from_millis(50));
     }
     done
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN, WINDOW_EX_STYLE, WINDOW_STYLE, WS_POPUP, WS_VISIBLE};
+
+    /// Nobody sees these windows: they are fully transparent and let clicks through.
+    fn fills(style: WINDOW_STYLE, extra: WINDOW_EX_STYLE, part: i32) -> bool {
+        unsafe {
+            let (w, h) = (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN));
+            let extra = extra | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE;
+            let window = CreateWindowExW(extra, w!("STATIC"), PCWSTR::null(), style | WS_VISIBLE, 0, 0, w / part, h / part, None, None, None, None).unwrap();
+            let answer = fills_screen(window);
+            DestroyWindow(window).unwrap();
+            answer
+        }
+    }
+
+    #[test]
+    fn only_a_bare_window_over_the_whole_screen_counts() {
+        let none = WINDOW_EX_STYLE(0);
+        assert!(fills(WS_POPUP, none, 1));
+        assert!(!fills(WS_POPUP, none, 2));
+        assert!(!fills(WS_POPUP | WS_CAPTION, none, 1));
+        assert!(!fills(WS_POPUP, WS_EX_TOOLWINDOW, 1));
+    }
 }
