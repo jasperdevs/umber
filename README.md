@@ -42,8 +42,8 @@ For all others from 2022 or later: [x64](https://github.com/jasperdevs/umber/rel
 
 ## What it does
 
-- **158 paintings.** From Bruegel to Van Gogh, each cut to fill a wide screen. [The whole list](PAINTINGS.md), with museums and scans.
-- **Real 4K, small files.** Every painting is 3840 x 2160 and about 1.7 MB. Only the ones you see are downloaded, and Umber keeps at most 500 MB of them unless you change that.
+- **989 paintings.** From Bruegel to Van Gogh, each cut to fill a wide screen. [The whole list](PAINTINGS.md), with museums and scans.
+- **Real 4K, small files.** Every painting is 3840 x 2160 and about 1.6 MB. Only the ones you see are downloaded, and Umber keeps at most 500 MB of them unless you change that.
 - **Changes when you like.** From every minute to every week, or only when you say so. Shuffled, by painter, or by year.
 - **Fade, or just a cut.** Also through black, slide, wipe, and circle, from 0.3 to 10 seconds.
 - **Dim.** Takes light away from all paintings, up to 90%, so that your icons and your eyes have it easier.
@@ -72,7 +72,7 @@ umber list monet --json
 
 ## Questions
 
-**Does it need the internet?** For each painting once. It always has the next one ready, and without a connection it goes on with those it has. To have all of them on your computer, choose **Keep them all** on the General page. That is about 0.3 GB.
+**Does it need the internet?** For each painting once. It always has the next one ready, and without a connection it goes on with those it has. To have all of them on your computer, choose **Keep them all** on the General page. That is about 1.6 GB.
 
 **What does it send?** Nothing about you. It downloads paintings from GitHub, and asks GitHub if there is a new version when you press the button for it.
 

@@ -27,7 +27,8 @@ def load(url):
             print("  ", e.code, url[-70:], flush=True); return None
         except Exception as e: print("  ", repr(e)[:90], flush=True); time.sleep(10)
 
-def keep(data, to):
+def keep(data, to, room=1.0):
+    """Scales a painting down until its middle, without the edges to cut away, is just large enough."""
     im = Image.open(io.BytesIO(data))
     icc = im.info.get("icc_profile"); im = im.convert("RGB")
     if icc:
@@ -35,6 +36,7 @@ def keep(data, to):
         except Exception: pass
     s = max(W / im.width, H / im.height)
     if s > 1.0005: print("   too small:", im.size, flush=True); return False
+    s = min(s * room, 1)
     if s < 1: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS, reducing_gap=3)
     im.save(to, quality=96, subsampling=0); return True
 
@@ -57,4 +59,14 @@ if __name__ == "__main__":
             if ok: break
         if not ok: (full / (r["id"] + ".no")).touch()
         if i % 20 == 0: print(f"{i}/{len(todo)} {r['title']} {time.time() - start:.0f} s", flush=True)
+    # Where a frame has to be cut away, what is left of the ready size would be too small. Those need the whole file.
+    choices = json.load(open(pathlib.Path(__file__).with_name("choices.json"), encoding="utf8"))
+    for r in todo:
+        c = choices.get(r["id"], {}); e = c.get("edge", 0); to = full / (r["id"] + ".jpg")
+        e = [e] * 4 if isinstance(e, (int, float)) else e * 2 if len(e) == 2 else e
+        room = 1 / (1 - max(e[0] + e[2], e[1] + e[3]))
+        if c.get("drop") or room < 1.02 or not to.exists() or r["bytes"] > 300e6: continue
+        if Image.open(to).width >= min(W * room, r["w"]) - 2: continue
+        time.sleep(60); d = load(r["url"])
+        print("whole", r["title"], bool(d) and keep(d, to, room), flush=True)
     print("done", len(list(full.glob("*.jpg"))), "missing", len(list(full.glob("*.no"))), flush=True)

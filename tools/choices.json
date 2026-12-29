@@ -28,10 +28,60 @@
   "title": "Ophelia",
   "top": 0.6
  },
+ "Q106769957": {
+  "edge": [
+   0.11,
+   0.15,
+   0.11,
+   0.11
+  ],
+  "title": "Mount Adams, Washington"
+ },
+ "Q106805270": {
+  "drop": true,
+  "title": "Christ Stilleth the Tempest"
+ },
+ "Q1087244": {
+  "drop": true,
+  "title": "Christ and the Woman Taken in Adultery"
+ },
+ "Q10881982": {
+  "drop": true,
+  "title": "Five Oxen"
+ },
+ "Q112971367": {
+  "drop": true,
+  "title": "A Thousand Li of Rivers and Mountains"
+ },
+ "Q11531476": {
+  "edge": [
+   0.0,
+   0.025,
+   0.0,
+   0.025
+  ],
+  "title": "Pine Trees"
+ },
+ "Q1169612": {
+  "drop": true,
+  "title": "The reading room"
+ },
  "Q11747764": {
   "edge": 0.03,
   "title": "Landscape with the Good Samaritan",
   "top": 0.6
+ },
+ "Q11750116": {
+  "drop": true,
+  "title": "The Empire of Flora"
+ },
+ "Q11821612": {
+  "drop": true,
+  "title": "Rain"
+ },
+ "Q118496521": {
+  "drop": true,
+  "title": "Running along the Beach, Valencia"
  },
  "Q11853630": {
   "edge": 0.012,
@@ -42,12 +92,17 @@
   "top": 0.6
  },
  "Q119026559": {
+  "drop": true,
   "edge": 0.035,
   "title": "The Sun Setting through Vapour"
  },
  "Q119592196": {
   "by": "Józef Chełmoński",
   "title": "Summer Evening"
+ },
+ "Q1211030": {
+  "edge": 0.06,
+  "title": "Adoration of the Magi in a Winter Landscape"
  },
  "Q1212098": {
   "title": "The Railway",
@@ -56,6 +111,10 @@
  "Q1212937": {
   "title": "The Ambassadors",
   "top": 0.02
+ },
+ "Q1213437": {
+  "edge": 0.02,
+  "title": "The Hay Harvest"
  },
  "Q1219263": {
   "title": "The Sleeping Gypsy",
@@ -70,14 +129,43 @@
   "drop": true,
   "title": "Song of Bohemia"
  },
+ "Q125399927": {
+  "edge": 0.012,
+  "title": "Ship Southern Cross in Boston Harbor, 1851"
+ },
+ "Q125400082": {
+  "edge": 0.012,
+  "title": "The Yacht America Winning the International Race, 1851"
+ },
+ "Q131631692": {
+  "drop": true,
+  "title": "Spring"
+ },
+ "Q133253891": {
+  "drop": true,
+  "title": "Le Mont Kolsaas, Norvège (Tempête de neige)"
+ },
  "Q137828402": {
   "by": "John Singer Sargent",
   "title": "The Birthday Party",
   "top": 0.05
  },
+ "Q14627564": {
+  "drop": true,
+  "title": "Donkeyrides on the Beach"
+ },
  "Q15295671": {
   "title": "The Tower of Babel",
   "top": 0.3
+ },
+ "Q15787438": {
+  "edge": [
+   0.045,
+   0.0,
+   0.065,
+   0.0
+  ],
+  "title": "The Meeting of Frederick II and Joseph II in Neisse in 1769"
  },
  "Q1633898": {
   "drop": true,
@@ -87,9 +175,33 @@
   "title": "A Philosopher Lecturing on the Orrery",
   "top": 0.12
  },
+ "Q16614604": {
+  "drop": true,
+  "title": "The Wedding of Samson"
+ },
  "Q167605": {
   "title": "The Milkmaid",
   "top": 0.08
+ },
+ "Q17319658": {
+  "drop": true,
+  "title": "Rough sea with ships"
+ },
+ "Q17319660": {
+  "drop": true,
+  "title": "The Y off Amsterdam"
+ },
+ "Q17325449": {
+  "drop": true,
+  "title": "Neubrandenburg"
+ },
+ "Q17334102": {
+  "drop": true,
+  "title": "View of Arnhem"
+ },
+ "Q17492954": {
+  "edge": 0.02,
+  "title": "Frost"
  },
  "Q1752990": {
   "title": "The Death of Socrates",
@@ -107,41 +219,180 @@
   "edge": 0.02,
   "title": "La Pâtisserie Gloppe"
  },
+ "Q18173386": {
+  "edge": 0.035,
+  "title": "Under the Mannen Bridge at Fukagawa",
+  "top": 0.5
+ },
+ "Q18202267": {
+  "drop": true,
+  "title": "Neubrandenburg in Flames"
+ },
  "Q185372": {
   "title": "Girl with a Pearl Earring",
   "top": 0.2
+ },
+ "Q18602605": {
+  "drop": true,
+  "title": "Northern Sea in the Moonlight"
+ },
+ "Q18603131": {
+  "drop": true,
+  "title": "Ship in the early morning fog"
+ },
+ "Q18685517": {
+  "drop": true,
+  "title": "The Dream"
+ },
+ "Q18686639": {
+  "drop": true,
+  "title": "Titania and Bottom"
+ },
+ "Q18687275": {
+  "drop": true,
+  "title": "The Shipwreck"
+ },
+ "Q186953": {
+  "edge": 0.012,
+  "title": "The School of Athens"
+ },
+ "Q18939074": {
+  "edge": [
+   0.15,
+   0.15,
+   0.15,
+   0.18
+  ],
+  "title": "Pandemonium"
+ },
+ "Q1897389": {
+  "drop": true,
+  "title": "The Procuress"
  },
  "Q19057570": {
   "drop": true,
   "title": "Street in Marly"
  },
+ "Q19198168": {
+  "drop": true,
+  "title": "Waterloo Bridge in London"
+ },
  "Q194137": {
   "title": "The Sea of Ice",
   "top": 0.55
+ },
+ "Q19660357": {
+  "drop": true,
+  "edge": 0.03,
+  "title": "The Vigilia di Santa Marta"
+ },
+ "Q19660384": {
+  "edge": 0.02,
+  "title": "The River Thames Looking Towards Westminster from Lambeth"
+ },
+ "Q19660687": {
+  "drop": true,
+  "title": "Venice Viewed from the San Giorgio Maggiore"
+ },
+ "Q19660697": {
+  "drop": true,
+  "edge": 0.095,
+  "title": "Porta Portello, Padua"
+ },
+ "Q19681597": {
+  "drop": true,
+  "title": "New Market Place in Dresden"
+ },
+ "Q19681632": {
+  "drop": true,
+  "title": "View of Via di Ripetta in Rome"
+ },
+ "Q19681638": {
+  "edge": 0.028,
+  "title": "The Marketplace at Pirna"
+ },
+ "Q19681649": {
+  "drop": true,
+  "title": "Dresden from the Right Bank of the Elbe, below the Augustus Bridge"
+ },
+ "Q19833844": {
+  "drop": true,
+  "title": "Birds' Nests"
  },
  "Q19836177": {
   "title": "Seascape near Les Saintes-Maries-de-la-Mer",
   "top": 0.4
  },
+ "Q19836206": {
+  "drop": true,
+  "title": "Snow-Covered Field with a Harrow (after Millet)"
+ },
+ "Q19836259": {
+  "drop": true,
+  "title": "Landscape with Rabbits"
+ },
  "Q19900155": {
   "edge": 0.035,
   "title": "The Clove, Catskills"
  },
+ "Q19900524": {
+  "edge": 0.03,
+  "title": "View near the Village of Catskill"
+ },
  "Q19900537": {
   "drop": true,
   "title": "The Dead Abel"
+ },
+ "Q19900707": {
+  "edge": 0.03,
+  "title": "Cross at Sunset",
+  "top": 0.5
+ },
+ "Q19900720": {
+  "drop": true,
+  "title": "The Mill, Sunset"
  },
  "Q19904831": {
   "edge": 0.015,
   "title": "Whalers"
  },
  "Q19904850": {
+  "drop": true,
   "edge": 0.02,
   "title": "A Brook in a Clearing (possibly \"Brook, Valley of Fontcouverte; Study\")"
+ },
+ "Q19905278": {
+  "edge": 0.02,
+  "title": "Grainfields"
+ },
+ "Q19905377": {
+  "edge": 0.015,
+  "title": "The Brioche"
+ },
+ "Q19911450": {
+  "drop": true,
+  "title": "Blind Orion Searching for the Rising Sun"
+ },
+ "Q19911604": {
+  "edge": 0.012,
+  "title": "Haystacks: Autumn"
+ },
+ "Q19912179": {
+  "drop": true,
+  "title": "The Fishing Boat"
+ },
+ "Q19912593": {
+  "edge": 0.012,
+  "title": "Interior of Saint Peter's, Rome"
  },
  "Q19913070": {
   "drop": true,
   "title": "Catania and Mount Etna"
+ },
+ "Q20054722": {
+  "edge": 0.018,
+  "title": "Saint Peter's, Rome",
+  "top": 0.6
  },
  "Q20178788": {
   "edge": 0.02,
@@ -150,6 +401,14 @@
  "Q20180844": {
   "title": "Man with a Hoe",
   "top": 0.05
+ },
+ "Q20181094": {
+  "edge": 0.02,
+  "title": "The Town Beach, Collioure, Opus 165"
+ },
+ "Q20188200": {
+  "edge": 0.018,
+  "title": "Tamaca Palms"
  },
  "Q20188778": {
   "title": "Madame Monet and Her Son",
@@ -163,13 +422,69 @@
   "by": "John Singer Sargent",
   "title": "Setting Out to Fish"
  },
+ "Q20190227": {
+  "drop": true,
+  "title": "Seascape (Gravelines)"
+ },
+ "Q20199533": {
+  "drop": true,
+  "title": "Cotopaxi"
+ },
+ "Q20201848": {
+  "edge": 0.04,
+  "title": "Twilight (Sunset)"
+ },
+ "Q20201928": {
+  "edge": 0.02,
+  "title": "New England Scenery",
+  "top": 0.6
+ },
  "Q20354594": {
   "drop": true,
   "title": "The Deluge"
  },
+ "Q20493159": {
+  "edge": 0.04,
+  "title": "Rainbow over the Grand Canyon of the Yellowstone"
+ },
+ "Q20670915": {
+  "edge": 0.012,
+  "title": "View near Sherburne, Chenango County, New York"
+ },
  "Q20792387": {
   "drop": true,
   "title": "The Nyländska Jaktklubben Harbour in Helsinki"
+ },
+ "Q20809470": {
+  "edge": [
+   0.09,
+   0.08,
+   0.095,
+   0.08
+  ],
+  "title": "Japanese Footbridge, Giverny"
+ },
+ "Q20809471": {
+  "edge": 0.125,
+  "title": "Manne-Porte, Étretat"
+ },
+ "Q20809474": {
+  "drop": true,
+  "edge": 0.14,
+  "title": "Morning at Antibes"
+ },
+ "Q20809476": {
+  "drop": true,
+  "title": "Morning Haze"
+ },
+ "Q20809484": {
+  "edge": [
+   0.12,
+   0.12,
+   0.135,
+   0.12
+  ],
+  "title": "Under the Pines, Evening"
  },
  "Q20816550": {
   "by": "Paul Klee",
@@ -183,6 +498,14 @@
   "title": "The Skating Minister",
   "top": 0.25
  },
+ "Q21552822": {
+  "drop": true,
+  "title": "Ploughed Fields"
+ },
+ "Q21761540": {
+  "drop": true,
+  "title": "Daphnephoria"
+ },
  "Q2200610": {
   "edge": 0.01,
   "title": "The Yellow House"
@@ -190,6 +513,15 @@
  "Q2203407": {
   "drop": true,
   "title": "Trompe l'oeil. The reverse of a framed painting."
+ },
+ "Q22205286": {
+  "drop": true,
+  "edge": 0.15,
+  "title": "Fishing Boats in Étretat"
+ },
+ "Q22250395": {
+  "edge": 0.012,
+  "title": "Sunset at Éragny"
  },
  "Q22443298": {
   "title": "Stetind in Fog",
@@ -199,10 +531,18 @@
   "edge": 0.018,
   "title": "Place du Théâtre-Francais and the Avenue de l'Opéra, Sunlight, Winter Morning"
  },
+ "Q22669520": {
+  "edge": 0.02,
+  "title": "Statue of Henri-IV, Morning, Winter Sunlight (First Series)"
+ },
  "Q2270291": {
   "edge": 0.02,
   "title": "Basket of Fruit",
   "top": 0.8
+ },
+ "Q22912292": {
+  "edge": 0.012,
+  "title": "An Indian Paradise (Green River, Wyoming)"
  },
  "Q23008305": {
   "title": "Portrait of the Artist's Sisters Playing Chess",
@@ -245,6 +585,14 @@
   "title": "Christ Among the Doctors",
   "top": 0.3
  },
+ "Q25301122": {
+  "edge": 0.018,
+  "title": "Antibes - Morning"
+ },
+ "Q2537138": {
+  "drop": true,
+  "title": "The Parasol"
+ },
  "Q25396225": {
   "edge": 0.015,
   "title": "The Chess players"
@@ -252,6 +600,10 @@
  "Q25445073": {
   "drop": true,
   "title": "The Wreck of a Transport Ship"
+ },
+ "Q25445077": {
+  "drop": true,
+  "title": "Quillebeuf, Mouth of the Seine"
  },
  "Q2571560": {
   "title": "The Angelus",
@@ -261,25 +613,122 @@
   "title": "Eugène Manet on Isle of Wight",
   "top": 0.2
  },
+ "Q26221175": {
+  "drop": true,
+  "title": "The Mulberry Tree"
+ },
  "Q2715353": {
   "title": "Saint Jerome in His Study",
   "top": 0.45
+ },
+ "Q2734892": {
+  "drop": true,
+  "title": "Women in the Garden"
+ },
+ "Q28092249": {
+  "drop": true,
+  "title": "Night-Shining White"
+ },
+ "Q28092353": {
+  "drop": true,
+  "title": "One Hundred Horses"
+ },
+ "Q28130729": {
+  "drop": true,
+  "title": "Two Sailboats at Grandcamp"
+ },
+ "Q28130730": {
+  "drop": true,
+  "title": "Four Boats at Grandcamp"
+ },
+ "Q28532508": {
+  "drop": true,
+  "title": "Margate"
+ },
+ "Q28532862": {
+  "drop": true,
+  "title": "Venetian Festival"
+ },
+ "Q28533437": {
+  "drop": true,
+  "title": "Sunset From the Top of the Rigi"
+ },
+ "Q28533542": {
+  "drop": true,
+  "title": "Lake Lucerne: the Bay of Uri from above Brunnen"
+ },
+ "Q28777968": {
+  "edge": 0.02,
+  "title": "The Peaceable Kingdom"
+ },
+ "Q28797590": {
+  "drop": true,
+  "title": "Spring Evening"
+ },
+ "Q29903337": {
+  "drop": true,
+  "title": "Rising Fog"
  },
  "Q30728391": {
   "drop": true,
   "title": "Arab Rider Charging"
  },
+ "Q311243": {
+  "title": "Wanderer above the Sea of Fog",
+  "top": 0.45
+ },
+ "Q3132791": {
+  "drop": true,
+  "title": "Landscape with Polyphemus"
+ },
+ "Q3172087": {
+  "drop": true,
+  "title": "Fur Traders Descending the Missouri"
+ },
+ "Q3172259": {
+  "drop": true,
+  "title": "The Oxbow"
+ },
+ "Q3203711": {
+  "drop": true,
+  "title": "The Dead Toreador"
+ },
+ "Q3205872": {
+  "drop": true,
+  "title": "Moonlit Night on the Dnieper"
+ },
  "Q3210841": {
   "drop": true,
   "title": "The Death of Seneca"
+ },
+ "Q3227124": {
+  "drop": true,
+  "title": "The Tennis Court Oath"
+ },
+ "Q3228340": {
+  "edge": 0.03,
+  "title": "The Third-Class Carriage",
+  "top": 0.5
+ },
+ "Q3232845": {
+  "drop": true,
+  "title": "The Funeral of Patroclus"
  },
  "Q328523": {
   "title": "Impression, Sunrise",
   "top": 0.35
  },
+ "Q3314658": {
+  "drop": true,
+  "title": "View of Arles, Flowering Orchards"
+ },
  "Q3320114": {
   "title": "Monarch of the Glen",
   "top": 0.08
+ },
+ "Q3402890": {
+  "edge": 0.012,
+  "title": "The Scapegoat"
  },
  "Q3425144": {
   "edge": 0.02,
@@ -292,6 +741,15 @@
  "Q3663892": {
   "title": "The Polish Rider",
   "top": 0.15
+ },
+ "Q3712512": {
+  "edge": 0.02,
+  "title": "Twelve Flemish proverbs"
+ },
+ "Q3720153": {
+  "drop": true,
+  "edge": 0.08,
+  "title": "The Effects of Intemperance"
  },
  "Q3775512": {
   "edge": 0.02,
@@ -306,6 +764,15 @@
   "title": "The Channel at Gravelines, Evening",
   "top": 0.5
  },
+ "Q3793357": {
+  "edge": 0.03,
+  "title": "Castle Bentheim",
+  "top": 0.5
+ },
+ "Q3842006": {
+  "edge": 0.06,
+  "title": "Red Spot II"
+ },
  "Q3842606": {
   "drop": true,
   "title": "The Virgin of Carmel"
@@ -317,6 +784,18 @@
  "Q4112530": {
   "edge": 0.032,
   "title": "Knight at the Crossroads"
+ },
+ "Q41255148": {
+  "edge": 0.018,
+  "title": "The Colosseum"
+ },
+ "Q4233234": {
+  "drop": true,
+  "title": "Cornard Wood"
+ },
+ "Q43092234": {
+  "edge": 0.018,
+  "title": "Two curlews in a peat landscape"
  },
  "Q4464287": {
   "title": "Work",
@@ -331,6 +810,28 @@
   ],
   "title": "The Geographer"
  },
+ "Q4928450": {
+  "drop": true,
+  "edge": 0.11,
+  "title": "Blossoming Chestnut Branches"
+ },
+ "Q50108115": {
+  "drop": true,
+  "edge": 0.15,
+  "title": "Departure of King Wilhelm I for the Army, July 31, 1870"
+ },
+ "Q52083919": {
+  "edge": 0.012,
+  "title": "Three Cats"
+ },
+ "Q53763999": {
+  "name": "The Eruption of Vesuvius in December 1820",
+  "title": "Der Ausbruch des Vesuv im Dezember 1820"
+ },
+ "Q56043195": {
+  "drop": true,
+  "title": "The Transfiguration"
+ },
  "Q59815": {
   "title": "The Old Musician",
   "top": 0.12
@@ -339,9 +840,22 @@
   "title": "The Peasant Wedding",
   "top": 0.42
  },
+ "Q60465880": {
+  "edge": [
+   0.0,
+   0.035,
+   0.0,
+   0.06
+  ],
+  "title": "Water Lilies (Agapanthus)"
+ },
  "Q61977153": {
   "name": "Summer",
   "title": "Summer"
+ },
+ "Q666982": {
+  "edge": 0.05,
+  "title": "The Peasant and the Nest Robber"
  },
  "Q683274": {
   "title": "Bal du moulin de la Galette",
@@ -351,17 +865,61 @@
   "edge": 0.03,
   "title": "Mont Sainte-Victoire and the Viaduct of the Arc River Valley"
  },
+ "Q693746": {
+  "edge": [
+   0.08,
+   0.08,
+   0.08,
+   0.1
+  ],
+  "title": "The Monk by the Sea",
+  "top": 1.0
+ },
  "Q698219": {
   "edge": 0.02,
   "title": "The Gloomy Day"
+ },
+ "Q698254": {
+  "edge": 0.012,
+  "title": "The Return of the Herd"
  },
  "Q698487": {
   "title": "The Kiss",
   "top": 0.08
  },
+ "Q700251": {
+  "drop": true,
+  "title": "Girl Reading a Letter at an Open Window"
+ },
+ "Q70233389": {
+  "edge": 0.01,
+  "title": "View of Nijmegen with a Ferry"
+ },
+ "Q7200652": {
+  "edge": 0.14,
+  "title": "Plain near Auvers",
+  "top": 0.2
+ },
  "Q7581196": {
   "title": "Springtime",
   "top": 0.5
+ },
+ "Q7624318": {
+  "drop": true,
+  "title": "Strolling Actresses Dressing in a Barn"
+ },
+ "Q76424008": {
+  "edge": [
+   0.1,
+   0.1,
+   0.14,
+   0.1
+  ],
+  "title": "Cottage on the Cliffs near Varengeville"
+ },
+ "Q766011": {
+  "edge": 0.045,
+  "title": "The Shop Sign of Gersaint"
  },
  "Q766782": {
   "title": "The Jewish Bride",
@@ -370,6 +928,10 @@
  "Q7718931": {
   "edge": 0.012,
   "title": "The Boat Builders"
+ },
+ "Q7733565": {
+  "drop": true,
+  "title": "The Favourites of the Emperor Honorius"
  },
  "Q7740671": {
   "drop": true,
@@ -380,20 +942,69 @@
   "drop": true,
   "title": "The Subsiding of the Waters of the Deluge"
  },
+ "Q79132471": {
+  "edge": 0.012,
+  "title": "Valle Buona, Near Bordighera"
+ },
+ "Q7930704": {
+  "drop": true,
+  "title": "Farming Village at Twilight"
+ },
+ "Q822535": {
+  "edge": 0.012,
+  "title": "Isabella"
+ },
+ "Q8242264": {
+  "drop": true,
+  "title": "The Banquet of the Officers of the St George Militia Company in 1616"
+ },
  "Q85225265": {
   "title": "Tropical Landscape: American Indian Struggling with a Gorilla",
   "top": 0.5
+ },
+ "Q883994": {
+  "drop": true,
+  "title": "View of Toledo"
+ },
+ "Q90097809": {
+  "name": "Northern Light",
+  "title": "Northern Light by William Bradford"
+ },
+ "Q90598812": {
+  "drop": true,
+  "title": "The Shipwreck"
  },
  "Q9276284": {
   "edge": 0.035,
   "title": "Greifswald in moonlight",
   "top": 0.35
  },
+ "Q93296551": {
+  "edge": 0.012,
+  "title": "Port-en-Bessin. 14th July"
+ },
+ "Q9339733": {
+  "drop": true,
+  "title": "Flowering meadow with trees and dandelions"
+ },
  "Q9373904": {
   "title": "Christmas Eve in Siberia",
   "top": 0.2
  },
+ "Q9390988": {
+  "drop": true,
+  "title": "The green vineyard"
+ },
+ "Q944909": {
+  "edge": 0.14,
+  "title": "Frederick the Great Playing the Flute at Sanssouci"
+ },
+ "Q95562": {
+  "edge": 0.02,
+  "title": "The Peasant Dance"
+ },
  "Q98636746": {
+  "drop": true,
   "edge": 0.02,
   "title": "New England Landscape",
   "top": 0.6
