@@ -15,6 +15,10 @@
   "by": "Józef Chełmoński",
   "title": "Cranes"
  },
+ "Q106080518": {
+  "name": "The Chess Players",
+  "title": "The Chess Players (painting by Favén)"
+ },
  "Q106356973": {
   "by": "John Singer Sargent",
   "title": "On His Holidays, Norway"
@@ -57,13 +61,19 @@
   "title": "The Sleeping Gypsy",
   "top": 0.28
  },
+ "Q122011709": {
+  "edge": 0.045,
+  "title": "Haystack on the Banks of the Loing",
+  "top": 0.5
+ },
  "Q125352276": {
   "drop": true,
   "title": "Song of Bohemia"
  },
  "Q137828402": {
   "by": "John Singer Sargent",
-  "title": "The Birthday Party"
+  "title": "The Birthday Party",
+  "top": 0.05
  },
  "Q15295671": {
   "title": "The Tower of Babel",
@@ -109,6 +119,14 @@
   "title": "The Sea of Ice",
   "top": 0.55
  },
+ "Q19836177": {
+  "title": "Seascape near Les Saintes-Maries-de-la-Mer",
+  "top": 0.4
+ },
+ "Q19900155": {
+  "edge": 0.035,
+  "title": "The Clove, Catskills"
+ },
  "Q19900537": {
   "drop": true,
   "title": "The Dead Abel"
@@ -116,6 +134,10 @@
  "Q19904831": {
   "edge": 0.015,
   "title": "Whalers"
+ },
+ "Q19904850": {
+  "edge": 0.02,
+  "title": "A Brook in a Clearing (possibly \"Brook, Valley of Fontcouverte; Study\")"
  },
  "Q19913070": {
   "drop": true,
@@ -129,6 +151,10 @@
   "title": "Man with a Hoe",
   "top": 0.05
  },
+ "Q20188778": {
+  "title": "Madame Monet and Her Son",
+  "top": 0.15
+ },
  "Q20188792": {
   "title": "Mound of Butter",
   "top": 0.3
@@ -136,6 +162,10 @@
  "Q20188839": {
   "by": "John Singer Sargent",
   "title": "Setting Out to Fish"
+ },
+ "Q20354594": {
+  "drop": true,
+  "title": "The Deluge"
  },
  "Q20792387": {
   "drop": true,
@@ -165,6 +195,10 @@
   "title": "Stetind in Fog",
   "top": 0.35
  },
+ "Q22665696": {
+  "edge": 0.018,
+  "title": "Place du Théâtre-Francais and the Avenue de l'Opéra, Sunlight, Winter Morning"
+ },
  "Q2270291": {
   "edge": 0.02,
   "title": "Basket of Fruit",
@@ -185,6 +219,14 @@
  "Q23700473": {
   "drop": true,
   "title": "A Limekiln, Possibly at Briton Ferry in South Wales"
+ },
+ "Q23741097": {
+  "title": "Pumpkin with a Stable-lad",
+  "top": 0.8
+ },
+ "Q23948769": {
+  "edge": 0.015,
+  "title": "Landscape with Dancing Satyrs and Nymphs"
  },
  "Q24018830": {
   "title": "Breakfast",
@@ -223,6 +265,10 @@
   "title": "Saint Jerome in His Study",
   "top": 0.45
  },
+ "Q30728391": {
+  "drop": true,
+  "title": "Arab Rider Charging"
+ },
  "Q3210841": {
   "drop": true,
   "title": "The Death of Seneca"
@@ -246,6 +292,14 @@
  "Q3663892": {
   "title": "The Polish Rider",
   "top": 0.15
+ },
+ "Q3775512": {
+  "edge": 0.02,
+  "title": "Grandcamp, Evening"
+ },
+ "Q3786544": {
+  "drop": true,
+  "title": "Evening, Honfleur"
  },
  "Q3793240": {
   "edge": 0.025,
@@ -313,6 +367,10 @@
   "title": "The Jewish Bride",
   "top": 0.25
  },
+ "Q7718931": {
+  "edge": 0.012,
+  "title": "The Boat Builders"
+ },
  "Q7740671": {
   "drop": true,
   "edge": 0.055,
@@ -321,5 +379,23 @@
  "Q7767151": {
   "drop": true,
   "title": "The Subsiding of the Waters of the Deluge"
+ },
+ "Q85225265": {
+  "title": "Tropical Landscape: American Indian Struggling with a Gorilla",
+  "top": 0.5
+ },
+ "Q9276284": {
+  "edge": 0.035,
+  "title": "Greifswald in moonlight",
+  "top": 0.35
+ },
+ "Q9373904": {
+  "title": "Christmas Eve in Siberia",
+  "top": 0.2
+ },
+ "Q98636746": {
+  "edge": 0.02,
+  "title": "New England Landscape",
+  "top": 0.6
  }
 }

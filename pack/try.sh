@@ -42,6 +42,7 @@ before=$("$umber" now); "$umber" settings transition fade; "$umber" next; ok $? 
 if [ -n "$startup" ]; then [ -f "$startup" ]; ok $? "the startup file is there"; cat "$startup"; else reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' -v Umber; ok $? "the startup entry is there"; fi
 if [ $os = Darwin ]; then plutil -lint "$startup"; ok $? "macOS can read it"; fi
 sleep 30; echo "After 30 idle seconds:"; running
+if [ $os = Linux ]; then grep -E "^(Rss|Pss|Anonymous)" /proc/$(pgrep -f "umber background" | head -1)/smaps_rollup; fi
 for page in wall paintings look; do
     UMBER_PAGE=$page UMBER_PICTURE=pictures/window-$page.jpg timeout 60 "${umber%.com}" open > /dev/null 2>window.log || true
     for i in $(seq 20); do [ -s pictures/window-$page.jpg ] && break; sleep 1; done

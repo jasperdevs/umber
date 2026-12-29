@@ -70,6 +70,8 @@ if __name__ == "__main__" and sys.argv[2] == "cut": sheets()
 MUSEUMS = {"Department of Paintings of the Louvre": "Louvre", "Louvre Museum": "Louvre", "National Gallery": "National Gallery, London", "Metropolitan Museum of Art": "The Met, New York", "Museum of Modern Art": "MoMA, New York",
            "National Gallery of Art": "National Gallery of Art, Washington", "Kunsthistorisches Museum": "Kunsthistorisches Museum, Vienna", "Museo del Prado": "Prado, Madrid", "Rijksmuseum": "Rijksmuseum, Amsterdam"}
 
+NAMES = {"Giovanni Antonio Canal": "Canaletto", "Giovanni Battista Piranesi": "Piranesi"}
+
 def small(png):
     return imagecodecs.jpegli_encode(np.asarray(Image.open(png).convert("RGB")), level=74, subsampling="420")
 
@@ -79,6 +81,7 @@ def write():
     for r in good:
         d, m = c.get(r["id"], {}), done[r["id"]]
         title, by = d.get("name") or r["title"], d.get("by") or r["artist"] or "Unknown painter"
+        by = NAMES.get(by, by); title = re.sub(r"\s*\((painting )?by[^)]*\)", "", title)
         title = title[0].upper() + title[1:].rstrip(".")
         base = slug(f"{title} {by.split()[-1] if by != 'Unknown painter' else ''}")[:60].strip("-"); n = used[base] = used.get(base, 0) + 1
         museum = MUSEUMS.get(r.get("museum") or "", r.get("museum") or "")

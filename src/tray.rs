@@ -66,6 +66,8 @@ fn click(running: &Running) {
 
 /// Runs until it is told to quit.
 pub fn run() -> i32 {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    crate::picture::large_memory_apart();
     system::run()
 }
 

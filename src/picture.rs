@@ -124,6 +124,16 @@ pub fn between(old: &Picture, new: &Picture, kind: &str, t: f32, out: &mut [u8])
     }
 }
 
+/// Everything over 1 MB gets memory of its own on Linux, which goes back as soon as it is free. Only for the start of the app.
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+pub fn large_memory_apart() {
+    unsafe extern "C" {
+        fn mallopt(what: i32, value: i32) -> i32;
+    }
+    const M_MMAP_THRESHOLD: i32 = -3;
+    unsafe { mallopt(M_MMAP_THRESHOLD, 1 << 20) };
+}
+
 /// A painting takes 33 MB while it is on its way to the wall. This asks the system to take that back afterwards, because Linux and macOS
 /// would keep it for later. Windows does it by itself.
 pub fn give_back_memory() {
