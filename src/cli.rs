@@ -24,7 +24,9 @@ Umber hangs great paintings on your desktop.
   umber settings NAME             Shows one, and what it can be
   umber settings NAME VALUE       Changes one: umber settings dim 30
   umber settings reset            Puts all back as they were at the start
-  umber restore                   Hangs your old wallpaper again, and pauses
+  umber restore                   Hangs the wallpaper from before Umber, until you come back
+  umber away                      Hangs the wallpaper of your system, until you come back
+  umber back                      Hangs the painting again
   umber open                      Opens the window
   umber quit                      Stops Umber until you start it again
   umber update                    Says if there is a newer version
@@ -40,7 +42,7 @@ It ends with 0 when it is done, 1 when something did not work, and 2 when it did
 ";
 
 const VERBS: &[&str] = &[
-    "next", "previous", "show", "now", "pause", "resume", "list", "favorite", "hide", "settings", "restore", "open", "quit", "update", "completions", "help",
+    "next", "previous", "show", "now", "pause", "resume", "list", "favorite", "hide", "settings", "restore", "away", "back", "open", "quit", "update", "completions", "help",
 ];
 
 struct Out {
@@ -210,7 +212,7 @@ pub fn run(args: Vec<String>) -> i32 {
                 let s = do_it(Ask::Status).state.settings;
                 for a in ABOUT {
                     let v = s.get(a.name).unwrap_or_default();
-                    if out.json { say(&serde_json::json!({"name": a.name, "value": v}).to_string()) } else { say(&format!("{:<11} {:<10} {}", a.name, v, a.text)) }
+                    if out.json { say(&serde_json::json!({"name": a.name, "value": v}).to_string()) } else { say(&format!("{:<11} {:<13} {}", a.name, v, a.text)) }
                 }
                 0
             }
@@ -236,6 +238,15 @@ pub fn run(args: Vec<String>) -> i32 {
             _ => mistake("That is one value too many."),
         },
         "restore" => do_it(Ask::Restore).error.map_or(0, |e| trouble(&e)),
+        "away" | "back" => {
+            let on = verb == "away";
+            let a = do_it(Ask::Away { on });
+            if let Some(e) = a.error {
+                return trouble(&e);
+            }
+            note(if on { "Umber waits. Come back with: umber back" } else { "The painting hangs again." });
+            0
+        }
         "open" => startup::spawn(&["open"]).map_or_else(|e| trouble(&e), |_| 0),
         "quit" => {
             let running = ipc::ask(&Ask::Quit).is_some();

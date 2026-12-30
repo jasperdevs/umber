@@ -2,6 +2,7 @@
 //! and the icons, moves or fades that, hangs the real wallpaper under it, and takes the window away. The compositor of
 //! Windows does the fading, so it costs next to nothing, and between two paintings nothing of Umber is on the desktop.
 use super::{Hang, Screen};
+use crate::label::Free;
 use crate::picture::{self, Bytes, Picture, ease};
 use std::{
     path::PathBuf,
@@ -15,12 +16,13 @@ use windows::{
             Dwm::DwmFlush,
             Gdi::{
                 BITMAPINFO, BITMAPINFOHEADER, BeginPaint, BitBlt, CreateCompatibleDC, CreateDIBSection, CreateEllipticRgn, CreateRectRgn, DIB_RGB_COLORS, DeleteDC, DeleteObject, EndPaint, GdiFlush, GetDC, GetMonitorInfoW,
-                HBITMAP, HDC, HGDIOBJ, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow, PAINTSTRUCT, ReleaseDC, SRCCOPY, ScreenToClient, SelectObject, SetWindowRgn,
+                HBITMAP, HDC, HGDIOBJ, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MonitorFromWindow, PAINTSTRUCT, ReleaseDC, SRCCOPY, ScreenToClient, SelectObject, SetWindowRgn,
             },
         },
         System::{
             Com::{CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree},
             LibraryLoader::GetModuleHandleW,
+            Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW},
         },
         UI::{
             Shell::{DWPOS_FILL, DesktopWallpaper, IDesktopWallpaper, QUNS_BUSY, QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN, SHQueryUserNotificationState},
@@ -74,6 +76,32 @@ pub fn current() -> Vec<PathBuf> {
         .map(|p| PathBuf::from(take(p)))
         .filter(|p| p.is_file())
         .collect()
+}
+
+/// The picture of Windows itself. Windows 11 has another one for the dark look.
+pub fn plain() -> Option<PathBuf> {
+    let (mut light, mut n) = (1u32, 4u32);
+    let key = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
+    let _ = unsafe { RegGetValueW(HKEY_CURRENT_USER, key, w!("AppsUseLightTheme"), RRF_RT_REG_DWORD, None, Some(&mut light as *mut u32 as _), Some(&mut n)) };
+    let dir = std::env::var_os("WINDIR").map_or_else(|| "C:\\Windows".into(), PathBuf::from).join("Web\\Wallpaper\\Windows");
+    let names = if light == 0 { ["img19.jpg", "img0.jpg"] } else { ["img0.jpg", "img19.jpg"] };
+    names.into_iter().map(|n| dir.join(n)).find(|p| p.is_file())
+}
+
+pub fn free(screen: &Screen) -> Free {
+    let middle = POINT { x: screen.x + screen.width as i32 / 2, y: screen.y + screen.height as i32 / 2 };
+    let mut m = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+    if !unsafe { GetMonitorInfoW(MonitorFromPoint(middle, MONITOR_DEFAULTTONEAREST), &mut m) }.as_bool() {
+        return Free::ALL;
+    }
+    let (all, work) = (m.rcMonitor, m.rcWork);
+    let (w, h) = ((all.right - all.left).max(1) as f32, (all.bottom - all.top).max(1) as f32);
+    Free {
+        left: (work.left - all.left) as f32 / w,
+        top: (work.top - all.top) as f32 / h,
+        right: (work.right - all.left) as f32 / w,
+        bottom: (work.bottom - all.top) as f32 / h,
+    }
 }
 
 pub fn busy() -> bool {

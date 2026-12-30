@@ -2,7 +2,9 @@
 pub mod catalog;
 pub mod cli;
 pub mod engine;
+pub mod fonts;
 pub mod ipc;
+pub mod label;
 pub mod picture;
 pub mod places;
 pub mod settings;

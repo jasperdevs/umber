@@ -2,9 +2,10 @@
 use crate::{
     catalog, ipc,
     ipc::{Answer, Ask},
+    label,
     picture::{self, Bytes},
     places,
-    settings::State,
+    settings::{Settings, State},
     startup, store, wake, wall,
     wall::{Hang, Screen},
 };
@@ -57,6 +58,7 @@ impl Engine {
             kept_bytes,
             note: wall::note().map(Into::into),
             can_restore: read_before().iter().any(|p| p.is_file()),
+            can_leave: wall::plain().is_some() || read_before().iter().any(|p| p.is_file()),
             screens: wall::screens().len(),
         }
     }
@@ -121,15 +123,23 @@ impl Engine {
             let _ = places::write_whole(&before_umber(), &serde_json::to_vec(&now).unwrap_or_default());
         }
         let dim = self.state.settings.dim_percent();
-        let mut files = Vec::new();
-        for id in &ids {
-            let p = catalog::get(id).ok_or_else(|| format!("There is no painting {id}."))?;
-            let file = store::get(p)?;
-            files.push(if dim > 0 { dimmed(&file, id, dim)? } else { file });
+        let mut what = Vec::new();
+        if self.state.settings.label == "on" {
+            // Each screen has a shape and a taskbar of its own.
+            for (i, s) in screens.iter().enumerate() {
+                what.push(Hang { screen: s.clone(), file: labeled(&ids[i % ids.len()], &self.state.settings, s)? });
+            }
+        } else {
+            let mut files = Vec::new();
+            for id in &ids {
+                let file = store::get(Self::known(id)?)?;
+                files.push(if dim > 0 { dimmed(&file, id, dim)? } else { file });
+            }
+            what.extend(screens.iter().enumerate().map(|(i, s)| Hang { screen: s.clone(), file: files[i % files.len()].clone() }));
         }
-        let what: Vec<Hang> = screens.iter().enumerate().map(|(i, s)| Hang { screen: s.clone(), file: files[i % files.len()].clone() }).collect();
         wall::hang(&what, transition, ms)?;
-        tidy_dimmed(&files);
+        self.state.away = false;
+        tidy_dimmed(&what.iter().map(|h| h.file.clone()).collect::<Vec<_>>());
         if remember && !self.state.now.is_empty() && self.state.now != ids {
             self.state.before.push(std::mem::take(&mut self.state.now));
             let many = self.state.before.len();
@@ -143,6 +153,10 @@ impl Engine {
     }
 
     fn again(&mut self, transition: &str, ms: u64) -> Result<(), String> {
+        // It is seen when the person comes back.
+        if self.state.away {
+            return Ok(());
+        }
         let screens = wall::screens();
         let mut ids = self.state.now.clone();
         ids.retain(|id| catalog::get(id).is_some());
@@ -159,6 +173,31 @@ impl Engine {
         }
         let done = self.hang_with(ids, &screens, false, transition, ms);
         self.state.due = due;
+        done
+    }
+
+    /// Hangs something that is not a painting. Nothing changes after that until the person comes back.
+    fn leave(&mut self, files: &[PathBuf]) -> Result<(), String> {
+        if files.is_empty() {
+            return Err("Your old wallpaper is not there anymore.".into());
+        }
+        let what: Vec<Hang> = wall::screens().into_iter().enumerate().map(|(i, screen)| Hang { screen, file: files[i % files.len()].clone() }).collect();
+        wall::hang(&what, &self.state.settings.transition, self.state.settings.transition_ms())?;
+        self.state.away = true;
+        Ok(())
+    }
+
+    /// The painting from before hangs again, and the time until the next one starts anew.
+    fn come_back(&mut self) -> Result<(), String> {
+        if !self.state.away {
+            return Ok(());
+        }
+        self.state.away = false;
+        let hidden = self.state.now.iter().any(|id| self.state.hidden.contains(id));
+        let (transition, ms) = (self.state.settings.transition.clone(), self.state.settings.transition_ms());
+        let done = if hidden { self.next() } else { self.again(&transition, ms) };
+        self.state.away = done.is_err();
+        self.wait_again();
         done
     }
 
@@ -192,7 +231,7 @@ impl Engine {
             Ask::Pause { on } => {
                 self.state.paused = *on;
                 self.wait_again();
-                Ok(())
+                if *on { Ok(()) } else { self.come_back() }
             }
             Ask::Favorite { id, on } => {
                 let id = &Self::known(id)?.id;
@@ -209,7 +248,7 @@ impl Engine {
                 if *on {
                     self.state.hidden.push(id.clone());
                     self.state.favorites.retain(|f| f != id);
-                    if self.state.now.contains(id) {
+                    if self.state.now.contains(id) && !self.state.away {
                         return self.next();
                     }
                 }
@@ -228,11 +267,11 @@ impl Engine {
                 }
                 match name.as_str() {
                     "every" => self.wait_again(),
-                    "dim" => self.again("fade", 400)?,
+                    _ if !self.state.settings.looks_like(&old) => self.again("fade", 400)?,
                     "screens" => self.again("fade", 400)?,
                     "which" => {
                         let fits = self.state.pool().iter().any(|p| self.state.now.contains(&p.id));
-                        if !fits {
+                        if !fits && !self.state.away {
                             self.next()?;
                         }
                     }
@@ -241,32 +280,33 @@ impl Engine {
                 Ok(())
             }
             Ask::Reset => {
-                let (dim, startup) = (self.state.settings.dim.clone(), self.state.settings.startup.clone());
-                self.state.settings = Default::default();
+                let old = std::mem::take(&mut self.state.settings);
                 self.wait_again();
-                if startup != self.state.settings.startup {
+                if old.startup != self.state.settings.startup {
                     startup::set(true)?;
                 }
-                if dim != self.state.settings.dim { self.again("fade", 400) } else { Ok(()) }
+                if self.state.settings.looks_like(&old) { Ok(()) } else { self.again("fade", 400) }
             }
             Ask::Welcomed => {
                 self.state.welcomed = true;
                 startup::set(self.state.settings.startup == "on")
             }
             Ask::Restore => {
-                let old: Vec<PathBuf> = read_before().into_iter().filter(|p| p.is_file()).collect();
+                let mut old: Vec<PathBuf> = read_before().into_iter().filter(|p| p.is_file()).collect();
                 if old.is_empty() {
-                    return Err("Your old wallpaper is not there anymore.".into());
+                    old.extend(wall::plain());
                 }
-                let what: Vec<Hang> =
-                    wall::screens().into_iter().enumerate().map(|(i, screen)| Hang { screen, file: old[i % old.len()].clone() }).collect();
-                self.state.paused = true;
-                wall::hang(&what, &self.state.settings.transition, self.state.settings.transition_ms())
+                self.leave(&old)
             }
+            Ask::Away { on: false } => self.come_back(),
+            Ask::Away { on: true } => match wall::plain() {
+                Some(file) => self.leave(&[file]),
+                None => self.work(&Ask::Restore),
+            },
             Ask::Again => self.again("cut", 0),
             Ask::Space => {
                 let right = self.state.now.iter().all(|id| wall::current().iter().any(|f| f.file_stem().is_some_and(|n| n.to_string_lossy().starts_with(id.as_str()))));
-                if right || self.state.paused || self.state.now.is_empty() { Ok(()) } else { self.again("cut", 0) }
+                if right || self.state.paused || self.state.away || self.state.now.is_empty() { Ok(()) } else { self.again("cut", 0) }
             }
         }
     }
@@ -316,7 +356,7 @@ impl Engine {
     }
 
     fn is_due(&self) -> bool {
-        !self.state.paused && self.state.due > 0 && seconds_now() >= self.state.due
+        !self.state.paused && !self.state.away && self.state.due > 0 && seconds_now() >= self.state.due
     }
 }
 
@@ -327,6 +367,30 @@ fn dimmed(file: &Path, id: &str, percent: u32) -> Result<PathBuf, String> {
         let mut p = picture::open(file, Bytes::Rgba)?;
         p.dim(percent);
         places::write_whole(&to, &p.to_jpeg(Bytes::Rgba)?).map_err(|e| format!("The dimmed painting could not be saved: {e}"))?;
+    }
+    Ok(to)
+}
+
+/// A copy with the name of the painting on it, in the shape of this screen. So the words are neither cut off nor under the taskbar.
+fn labeled(id: &str, s: &Settings, screen: &Screen) -> Result<PathBuf, String> {
+    use std::hash::{Hash, Hasher};
+    let p = Engine::known(id)?;
+    let file = store::get(p)?;
+    let free = wall::free(screen);
+    let mut h = std::hash::DefaultHasher::new();
+    (&s.dim, &s.label_place, &s.label_dim, &s.label_font, &s.label_size, screen.width, screen.height, format!("{free:?}")).hash(&mut h);
+    let to = places::paintings().join("dimmed").join(format!("{id}-{:x}.jpg", h.finish()));
+    if !to.exists() {
+        let mut p2 = picture::open(&file, Bytes::Rgba)?;
+        // As large as the painting has it.
+        let scale = (p2.width as f32 / screen.width.max(1) as f32).min(p2.height as f32 / screen.height.max(1) as f32);
+        let part = |n: u32| (n as f32 * scale).round().max(1.0) as u32;
+        p2 = p2.fill(part(screen.width), part(screen.height))?;
+        p2.dim(s.dim_percent());
+        if let Some(words) = label::set(p, s, p2.width, p2.height, free, 1.0) {
+            words.draw(&mut p2);
+        }
+        places::write_whole(&to, &p2.to_jpeg(Bytes::Rgba)?).map_err(|e| format!("The painting with its name could not be saved: {e}"))?;
     }
     Ok(to)
 }
@@ -385,7 +449,7 @@ impl Running {
                 };
                 let mut screens = wall::screens();
                 tell(&engine);
-                if engine.state.now.is_empty() && engine.state.welcomed {
+                if engine.state.now.is_empty() && engine.state.welcomed && !engine.state.away {
                     engine.handle(&Ask::Next);
                     tell(&engine);
                 }
@@ -405,7 +469,7 @@ impl Running {
                             Err(e) => engine.error = Some(e),
                         }
                     }
-                    let wait = if more || closes { 1 } else if engine.state.paused || engine.state.due == 0 { 60 } else { engine.state.due.saturating_sub(seconds_now()).clamp(1, 60) };
+                    let wait = if more || closes { 1 } else if engine.state.paused || engine.state.away || engine.state.due == 0 { 60 } else { engine.state.due.saturating_sub(seconds_now()).clamp(1, 60) };
                     crate::picture::give_back_memory();
                     match receive.recv_timeout(Duration::from_secs(wait)) {
                         Ok((Ask::Quit, reply)) => {
@@ -428,7 +492,7 @@ impl Running {
                         }
                         Err(mpsc::RecvTimeoutError::Timeout) => {
                             let now = wall::screens();
-                            if now != screens && !now.is_empty() && !engine.state.now.is_empty() && !engine.state.paused {
+                            if now != screens && !now.is_empty() && !engine.state.now.is_empty() && !engine.state.paused && !engine.state.away {
                                 screens = now;
                                 engine.handle(&Ask::Again);
                                 tell(&engine);

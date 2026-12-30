@@ -1,5 +1,11 @@
 # What is new
 
+## 0.1.3
+
+- Go back to the wallpaper of Windows or of your Mac at any time, and return to the same painting with **Back to Umber**. It is on the General page, under the painting, in the menu of the icon, and in the terminal as `umber away` and `umber back`.
+- The title, the painter and the year can stand on the wallpaper. Turn on **Name on the wallpaper** on the Look page, and choose its position, dimness, font and size.
+- The search on the settings pages also finds paintings.
+
 ## 0.1.2
 
 On Windows, Umber can close between paintings. It then uses no memory and has no icon, and Windows starts it for the next painting. Choose **Close** under **Between paintings** on the General page, or run `umber settings between close`.

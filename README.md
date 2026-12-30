@@ -47,6 +47,8 @@ For all others from 2022 or later: [x64](https://github.com/jasperdevs/umber/rel
 - **Changes when you like.** From every minute to every week, or only when you say so. Shuffled, by painter, or by year.
 - **Fade, or just a cut.** Also through black, slide, wipe, and circle, from 0.3 to 10 seconds.
 - **Dim.** Takes light away from all paintings, up to 90%, so that your icons and your eyes have it easier.
+- **The name on the wallpaper.** Title, painter and year, if you want them. You choose the corner, the font, the size, and how dim they are.
+- **A break from it.** One click hangs the wallpaper of Windows or your Mac, and one more brings the painting back.
 - **Only what you like.** Favorites, dark ones, light ones, or only the sea. Hide a painting and it never comes back.
 - **More than one screen.** A different painting on each, or the same on all.
 - **Stays out of the way.** It waits while a game or a film fills the screen. On Windows it can also close between paintings, so that nothing of it runs until the next one is due.
@@ -64,6 +66,9 @@ umber next
 umber show "starry night"
 umber settings transition cut
 umber settings dim 30
+umber settings label on
+umber away
+umber back
 umber settings every 1h
 umber list monet --json
 ```
@@ -82,7 +87,7 @@ umber list monet --json
 
 **The window doesn't open.** It needs a graphics driver with OpenGL 2. Nearly every computer has one, but some virtual machines don't. The icon next to the clock and the commands work without it.
 
-**Can I have my old wallpaper back?** Yes. Open **General** and choose **Hang it**, or run `umber restore`.
+**Can I have my old wallpaper back?** Yes. Open **General** and choose **Hang it**, or run `umber restore`. For the one that came with Windows or your Mac, choose **Show it**, or run `umber away`. **Back to Umber** brings the painting back.
 
 ## Uninstall
 

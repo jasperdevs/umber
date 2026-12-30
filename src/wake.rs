@@ -4,7 +4,7 @@ use crate::settings::State;
 /// Puts the next start where it belongs, or takes it away. `closed` is how the setting was before.
 pub fn follow(state: &State, closed: bool) -> Result<(), String> {
     if state.closes() {
-        if state.paused || state.due == 0 { clear() } else { set(state.due, state.settings.interval().unwrap_or(3600)) }
+        if state.paused || state.away || state.due == 0 { clear() } else { set(state.due, state.settings.interval().unwrap_or(3600)) }
     } else if closed {
         clear()
     } else {

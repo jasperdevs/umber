@@ -18,6 +18,8 @@ pub enum Ask {
     Reset,
     Welcomed,
     Restore,
+    /// Hangs the system's own wallpaper, or the painting again that was there before that.
+    Away { on: bool },
     /// The screens changed. Hangs again what should be there.
     Again,
     /// Another Space of a Mac is seen, which may still have an older painting.
@@ -35,6 +37,9 @@ pub struct Answer {
     pub kept_bytes: u64,
     pub note: Option<String>,
     pub can_restore: bool,
+    /// There is another wallpaper to go to.
+    #[serde(default)]
+    pub can_leave: bool,
     pub screens: usize,
 }
 

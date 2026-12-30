@@ -38,6 +38,24 @@ pub const SPACE: &[(&str, &str)] = &[("100", "100 MB"), ("250", "250 MB"), ("500
 pub const DIM: &[(&str, &str)] = &[
     ("0", "Off"), ("10", "10%"), ("20", "20%"), ("30", "30%"), ("40", "40%"), ("50", "50%"), ("60", "60%"), ("70", "70%"), ("80", "80%"), ("90", "90%"),
 ];
+pub const LABEL_PLACE: &[(&str, &str)] = &[
+    ("bottom-left", "Bottom left"),
+    ("bottom-middle", "Bottom middle"),
+    ("bottom-right", "Bottom right"),
+    ("top-left", "Top left"),
+    ("top-middle", "Top middle"),
+    ("top-right", "Top right"),
+];
+pub const LABEL_FONT: &[(&str, &str)] = &[
+    ("plain", "Plain"),
+    ("bold", "Bold"),
+    ("serif", "Serif"),
+    ("italic", "Italic"),
+    ("book", "Old book"),
+    ("typewriter", "Typewriter"),
+    ("hand", "Handwriting"),
+];
+pub const LABEL_SIZE: &[(&str, &str)] = &[("small", "Small"), ("medium", "Medium"), ("large", "Large")];
 pub const YES: &[(&str, &str)] = &[("on", "On"), ("off", "Off")];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -55,6 +73,15 @@ pub struct Settings {
     pub busy: String,
     pub tray: String,
     pub between: String,
+    pub label: String,
+    #[serde(rename = "label-place")]
+    pub label_place: String,
+    #[serde(rename = "label-dim")]
+    pub label_dim: String,
+    #[serde(rename = "label-font")]
+    pub label_font: String,
+    #[serde(rename = "label-size")]
+    pub label_size: String,
 }
 
 impl Default for Settings {
@@ -73,6 +100,11 @@ impl Default for Settings {
             busy: s("on"),
             tray: s("next"),
             between: s("stay"),
+            label: s("off"),
+            label_place: s("bottom-left"),
+            label_dim: s("20"),
+            label_font: s("plain"),
+            label_size: s("medium"),
         }
     }
 }
@@ -91,6 +123,11 @@ pub const ABOUT: &[About] = &[
     About { name: "transition", title: "Transition", text: "How one painting becomes the next." },
     About { name: "seconds", title: "Transition time", text: "How long that takes. A cut takes no time." },
     About { name: "dim", title: "Dim", text: "Makes every painting darker, so icons and eyes have it easier." },
+    About { name: "label", title: "Name on the wallpaper", text: "Shows the title, the painter and the year." },
+    About { name: "label-place", title: "Name position", text: "Where the name stands." },
+    About { name: "label-dim", title: "Name dimness", text: "How much the name fades into the painting." },
+    About { name: "label-font", title: "Name font", text: "The letters it is written in." },
+    About { name: "label-size", title: "Name size", text: "How large the letters are." },
     About { name: "screens", title: "More than one screen", text: "What hangs on your other screens." },
     About { name: "busy", title: "Wait for games and films", text: "Nothing changes while an app fills the screen." },
     About { name: "startup", title: "Launch on startup", text: "Start Umber when you log in." },
@@ -115,7 +152,11 @@ pub fn choices(name: &str) -> Option<Vec<(&'static str, &'static str)>> {
         "screens" => SCREENS.to_vec(),
         "dim" => DIM.to_vec(),
         "space" => SPACE.to_vec(),
-        "startup" | "busy" => YES.to_vec(),
+        "label-place" => LABEL_PLACE.to_vec(),
+        "label-dim" => DIM.to_vec(),
+        "label-font" => LABEL_FONT.to_vec(),
+        "label-size" => LABEL_SIZE.to_vec(),
+        "startup" | "busy" | "label" => YES.to_vec(),
         "tray" => TRAY.to_vec(),
         "between" if cfg!(windows) => BETWEEN.to_vec(),
         _ => return None,
@@ -137,6 +178,11 @@ impl Settings {
             "busy" => &mut self.busy,
             "tray" => &mut self.tray,
             "between" => &mut self.between,
+            "label" => &mut self.label,
+            "label-place" => &mut self.label_place,
+            "label-dim" => &mut self.label_dim,
+            "label-font" => &mut self.label_font,
+            "label-size" => &mut self.label_size,
             _ => return None,
         })
     }
@@ -184,6 +230,16 @@ impl Settings {
         self.dim.parse().unwrap_or(0)
     }
 
+    pub fn label_dim_percent(&self) -> u32 {
+        self.label_dim.parse().unwrap_or(0)
+    }
+
+    /// Whether a painting looks the same on the wall with these as with those.
+    pub fn looks_like(&self, other: &Settings) -> bool {
+        let words = |s: &Settings| (s.label == "on").then(|| [&s.label_place, &s.label_dim, &s.label_font, &s.label_size].map(String::clone));
+        self.dim == other.dim && words(self) == words(other)
+    }
+
     pub fn space_bytes(&self) -> u64 {
         self.space.parse::<u64>().map(|m| m * 1_000_000).unwrap_or(u64::MAX)
     }
@@ -195,6 +251,8 @@ impl Settings {
 pub struct State {
     pub settings: Settings,
     pub paused: bool,
+    /// The system's own wallpaper hangs there, until the person comes back.
+    pub away: bool,
     pub favorites: Vec<String>,
     pub hidden: Vec<String>,
     /// What hangs on each screen, in the order of the system.
@@ -320,6 +378,20 @@ mod tests {
         let s: Settings = serde_json::from_str(r#"{"every":"77y","transition":"wipe"}"#).unwrap();
         let s = s.repair();
         assert_eq!((s.every.as_str(), s.transition.as_str()), ("30m", "wipe"));
+    }
+
+    #[test]
+    fn a_picture_is_made_again_only_when_it_looks_different() {
+        let old = Settings::default();
+        let with = |changes: &[(&str, &str)]| {
+            let mut s = old.clone();
+            changes.iter().for_each(|(n, v)| s.set(n, v).unwrap());
+            s
+        };
+        assert!(old.looks_like(&with(&[("every", "1h"), ("label-font", "hand")])), "nobody sees the font of words that are off");
+        assert!(!old.looks_like(&with(&[("dim", "30")])));
+        assert!(!old.looks_like(&with(&[("label", "on")])));
+        assert!(!with(&[("label", "on")]).looks_like(&with(&[("label", "on"), ("label-place", "top-right")])));
     }
 
     #[test]

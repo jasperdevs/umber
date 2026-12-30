@@ -8,9 +8,10 @@ use crate::{
     engine::seconds_now,
     ipc,
     ipc::{Answer, Ask},
+    label,
     picture::{self, Bytes, ease},
     settings::{self, ABOUT, KINDS},
-    startup, store,
+    startup, store, wall,
 };
 use egui::{Align2, Color32, ColorImage, CursorIcon, Key, Rect, Sense, TextureHandle, TextureOptions, Ui, UiBuilder, Vec2, WidgetInfo, Role, pos2, vec2};
 use look::{Look, icon};
@@ -48,7 +49,14 @@ const PLACES: &[(Page, &str, &str, &str)] = &[
     (Page::Look, "Transition", "transition", icon::TRANSITION),
     (Page::Look, "Transition", "seconds", icon::HOURGLASS),
     (Page::Look, "Light", "dim", icon::BRIGHTNESS),
+    (Page::Look, "Name of the painting", "label", icon::INFO),
+    (Page::Look, "Name of the painting", "label-place", icon::DESKTOP),
+    (Page::Look, "Name of the painting", "label-dim", icon::BRIGHTNESS),
+    (Page::Look, "Name of the painting", "label-font", icon::TUNE),
+    (Page::Look, "Name of the painting", "label-size", icon::TUNE),
 ];
+
+const BACK: &str = "Back to Umber";
 
 const PAGES: &[(Page, &str, &str)] = &[
     (Page::Wall, "On the wall", icon::IMAGE),
@@ -106,6 +114,8 @@ struct App {
     first_startup: bool,
     burst: Option<TextureHandle>,
     slide_menu: bool,
+    /// The words on the small wall, with what they were made from.
+    words: Option<(String, TextureHandle, Rect)>,
 }
 
 /// Opens the window and stays until it is closed. If there is one already, that comes to the front.
@@ -265,7 +275,7 @@ impl App {
             jobs,
             looked: None,
             page,
-            search: String::new(),
+            search: std::env::var("UMBER_SEARCH").unwrap_or_default(),
             kind: "all",
             screen: 0,
             first_every: "30m",
@@ -283,6 +293,7 @@ impl App {
             first,
             burst: None,
             slide_menu: false,
+            words: None,
         }
     }
 
@@ -292,7 +303,13 @@ impl App {
             Ask::Set { name, value } => {
                 let _ = self.answer.state.settings.set(name, value);
             }
-            Ask::Pause { on } => self.answer.state.paused = *on,
+            Ask::Pause { on } => {
+                self.answer.state.paused = *on;
+                self.answer.state.away &= *on;
+            }
+            Ask::Away { on } => self.answer.state.away = *on,
+            Ask::Restore => self.answer.state.away = true,
+            Ask::Next | Ask::Previous | Ask::Show { .. } => self.answer.state.away = false,
             Ask::Favorite { id, on } => {
                 self.answer.state.favorites.retain(|f| f != id);
                 if *on {
@@ -397,8 +414,9 @@ impl App {
         let list = settings::choices(name).unwrap_or_default();
         let now = self.answer.state.settings.get(name).unwrap_or_default();
         let mut value: Option<String> = None;
+        let is_slider = name == "dim" || name == "label-dim";
         let is_switch = list.len() == 2 && list[0].0 == "on";
-        let width = if is_switch { 72.0 } else if name == "dim" { 216.0 } else { 200.0 };
+        let width = if is_switch { 72.0 } else if is_slider { 216.0 } else { 200.0 };
         let mut text = a.text.to_string();
         if name == "space" && self.answer.kept > 0 {
             text = format!("{} Now {} take {}.", a.text, count(self.answer.kept), size(self.answer.kept_bytes));
@@ -408,15 +426,16 @@ impl App {
                 if parts::switch(ui, look, a.title, now == "on") {
                     value = Some(if now == "on" { "off" } else { "on" }.into());
                 }
-            } else if name == "dim" {
+            } else if is_slider {
                 let v: u32 = now.parse().unwrap_or(0);
-                let shown = ui.data(|d| d.get_temp::<u32>(egui::Id::unique("dim now"))).unwrap_or(v);
+                let held = egui::Id::unique((name, "now"));
+                let shown = ui.data(|d| d.get_temp::<u32>(held)).unwrap_or(v);
                 let moved = parts::slider(ui, look, a.title, v, 90, 160.0);
                 ui.data_mut(|d| match moved {
                     Some((n, false)) => {
-                        d.insert_temp(egui::Id::unique("dim now"), n);
+                        d.insert_temp(held, n);
                     }
-                    Some((_, true)) => d.remove::<u32>(egui::Id::unique("dim now")),
+                    Some((_, true)) => d.remove::<u32>(held),
                     None => {}
                 });
                 if let Some((n, true)) = moved {
@@ -439,7 +458,7 @@ impl App {
 
     fn settings_page(&mut self, ui: &mut Ui, look: &Look, page: Page) {
         let mut section = "";
-        let rows: Vec<_> = PLACES.iter().filter(|p| p.0 == page).collect();
+        let rows: Vec<_> = PLACES.iter().filter(|p| p.0 == page && (!p.2.starts_with("label-") || self.answer.state.settings.label == "on")).collect();
         for (i, p) in rows.iter().enumerate() {
             if p.1 != section {
                 section = p.1;
@@ -451,17 +470,28 @@ impl App {
     }
 
     fn general(&mut self, ui: &mut Ui, look: &Look) {
+        let mut ask = None;
+        let away = self.answer.state.away;
+        if away || self.answer.can_leave {
+            parts::heading(ui, look, "Wallpaper");
+            let text = if away { "It hangs now. Umber waits until you come back." } else { "Hangs it until you come back. Umber waits." };
+            parts::row(ui, look, icon::DESKTOP, wall::PLAIN, text, 144.0, Place { first: true, last: true }, |ui| {
+                if parts::button(ui, look, "", if away { BACK } else { "Show it" }, away, 128.0).clicked() {
+                    ask = Some(Ask::Away { on: !away });
+                }
+            });
+        }
         self.settings_page(ui, look, Page::General);
         parts::heading(ui, look, "Go back");
-        let mut ask = None;
-        if self.answer.can_restore {
-            parts::row(ui, look, icon::UNDO, "Your old wallpaper", "Hangs it again and pauses Umber.", 112.0, Place { first: true, last: false }, |ui| {
+        let old = self.answer.can_restore && !cfg!(target_os = "linux");
+        if old {
+            parts::row(ui, look, icon::UNDO, "Your old wallpaper", "Hangs the one from before Umber.", 112.0, Place { first: true, last: false }, |ui| {
                 if parts::button(ui, look, "", "Hang it", false, 96.0).clicked() {
                     ask = Some(Ask::Restore);
                 }
             });
         }
-        let place = Place { first: !self.answer.can_restore, last: true };
+        let place = Place { first: !old, last: true };
         let text = if self.asked_reset { "Favorites and hidden paintings stay." } else { "Puts every setting back as it was at the start." };
         let mut reset = self.asked_reset;
         parts::row(ui, look, icon::RESET, "Reset settings", text, if reset { 208.0 } else { 112.0 }, place, |ui| {
@@ -498,7 +528,7 @@ impl App {
         let next = self.answer.state.to_come.last().and_then(|id| all.iter().position(|x| x.id == *id)).filter(|i| *i != now).unwrap_or((now + 1) % all.len());
         let (old, new) = (self.small(&ctx, now), self.small(&ctx, next));
         let s = &self.answer.state.settings;
-        let v = ui.data(|d| d.get_temp::<u32>(egui::Id::unique("dim now"))).unwrap_or(s.dim_percent());
+        let v = ui.data(|d| d.get_temp::<u32>(egui::Id::unique(("dim", "now")))).unwrap_or(s.dim_percent());
         let light = 1.0 - v as f32 / 100.0;
         let seconds = s.transition_ms() as f64 / 1000.0;
         // Forth, a moment to look, and back again.
@@ -520,6 +550,7 @@ impl App {
         ui.painter().rect_filled(rect, look.popup_radius, look.card);
         if let (Some(from), Some(to)) = (from, to) {
             transition(ui, rect, from, to, &kind, t as f32, light, look.popup_radius);
+            self.words(ui, rect, now);
         }
         parts::ring(ui, look, &r, look.popup_radius);
         if r.on_hover_cursor(CursorIcon::PointingHand).clicked() {
@@ -533,6 +564,30 @@ impl App {
         if let Some(n) = &self.answer.note {
             ui.add_space(8.0);
             ui.label(egui::RichText::new(n).font(look.font(12.0)).color(look.quiet));
+        }
+    }
+
+    /// The name of the painting on the small wall, larger than it is there so that it can be read.
+    fn words(&mut self, ui: &Ui, wall: Rect, i: usize) {
+        let s = &self.answer.state.settings;
+        if s.label != "on" {
+            return;
+        }
+        let mut s = s.clone();
+        if let Some(n) = ui.data(|d| d.get_temp::<u32>(egui::Id::unique(("label-dim", "now")))) {
+            s.label_dim = n.to_string();
+        }
+        let fine = ui.ctx().pixels_per_point();
+        let (w, h) = ((wall.width() * fine) as u32, (wall.height() * fine) as u32);
+        let key = format!("{i} {w} {h} {} {} {} {}", s.label_place, s.label_dim, s.label_font, s.label_size);
+        if self.words.as_ref().is_none_or(|x| x.0 != key) {
+            let Some(made) = label::set(&catalog::all()[i], &s, w, h, label::Free::ALL, 2.6) else { return };
+            let at = Rect::from_min_size(pos2(made.x as f32, made.y as f32) / fine, vec2(made.width as f32, made.height as f32) / fine);
+            self.words = Some((key, ui.ctx().load_texture("words", made.image(), TextureOptions::LINEAR), at));
+        }
+        if let Some((_, t, at)) = &self.words {
+            let whole = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+            ui.painter().with_clip_rect(wall.intersect(ui.clip_rect())).image(t.id(), at.translate(wall.min.to_vec2()), whole, Color32::WHITE);
         }
     }
 
@@ -569,7 +624,7 @@ impl App {
         }
         // As large as fits, with the words and the buttons still in view.
         let room = ui.available_size();
-        let width = room.x.min((room.y - 172.0).max(170.0) * 16.0 / 9.0).min(1280.0);
+        let width = room.x.min((room.y - 212.0).max(170.0) * 16.0 / 9.0).min(1280.0);
         let (rect, _) = ui.allocate_exact_size(vec2(width, width * 9.0 / 16.0), Sense::hover());
         let texture = match &self.big {
             Some((id, t)) if *id == p.id => Some(t.id()),
@@ -590,9 +645,10 @@ impl App {
         let state = &self.answer.state;
         let liked = state.favorites.contains(&p.id);
         let paused = state.paused;
+        let away = state.away;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
-            if parts::button(ui, look, "", "Next", true, 96.0).clicked() {
+            if parts::button(ui, look, "", "Next", !away, 96.0).clicked() {
                 ask = Some(Ask::Next);
             }
             ui.add_enabled_ui(!state.before.is_empty(), |ui| {
@@ -600,9 +656,11 @@ impl App {
                     ask = Some(Ask::Previous);
                 }
             });
-            if parts::button(ui, look, "", if paused { "Resume" } else { "Pause" }, false, 96.0).clicked() {
-                ask = Some(Ask::Pause { on: !paused });
-            }
+            ui.add_enabled_ui(!away, |ui| {
+                if parts::button(ui, look, "", if paused { "Resume" } else { "Pause" }, false, 96.0).clicked() {
+                    ask = Some(Ask::Pause { on: !paused });
+                }
+            });
             let (heart, name) = if liked { (icon::HEART_FILLED, "Take it out of your favorites") } else { (icon::HEART, "Add it to your favorites") };
             if parts::icon_button(ui, look, heart, name, look.text).clicked() {
                 ask = Some(Ask::Favorite { id: p.id.clone(), on: !liked });
@@ -614,6 +672,12 @@ impl App {
                 ctx.open_url(egui::OpenUrl::new_tab(&p.source));
             }
         });
+        if away || self.answer.can_leave {
+            ui.add_space(8.0);
+            if parts::button(ui, look, icon::DESKTOP, if away { BACK } else { wall::PLAIN }, away, 96.0).clicked() {
+                ask = Some(Ask::Away { on: !away });
+            }
+        }
         ui.add_space(8.0);
         let line = self.status();
         ui.label(egui::RichText::new(line).font(look.font(12.0)).color(look.quiet));
@@ -629,6 +693,9 @@ impl App {
         }
         if self.working() {
             return "Hanging a painting...".into();
+        }
+        if s.away {
+            return format!("The {} hangs now. This painting waits for you.", wall::PLAIN.replacen("Old", "old", 1));
         }
         if s.paused {
             return "Paused. This one stays until you go on.".into();
@@ -831,12 +898,38 @@ impl App {
             .iter()
             .filter(|p| ABOUT.iter().any(|a| a.name == p.2 && want.split_whitespace().all(|w| catalog::fold(&format!("{} {} {} {}", a.title, a.text, p.1, page_name(p.0))).contains(w))))
             .collect();
-        if hits.is_empty() {
-            parts::empty(ui, look, "No matching settings", "");
+        let paintings: Vec<usize> = catalog::all().iter().enumerate().filter(|(_, p)| p.matches(&self.search)).map(|(i, _)| i).collect();
+        if hits.is_empty() && paintings.is_empty() {
+            parts::empty(ui, look, "Nothing matches your search", "");
         }
         for p in hits.into_iter().take(8) {
             parts::heading(ui, look, &format!("{} > {}", page_name(p.0), p.1));
             self.setting(ui, look, p.2, p.3, Place { first: true, last: true });
+        }
+        if paintings.is_empty() {
+            return;
+        }
+        parts::heading(ui, look, "Paintings");
+        let (gap, across) = (12.0, 3);
+        let card = ((ui.available_width() + gap) / across as f32 - gap).floor();
+        let size = vec2(card, (card * 9.0 / 16.0).floor() + 52.0);
+        let mut ask = None;
+        for row in paintings.chunks(across).take(2) {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                for &i in row {
+                    if let Some(a) = self.card(ui, look, i, size) {
+                        ask = Some(a);
+                    }
+                }
+            });
+        }
+        if paintings.len() > across * 2 && parts::button(ui, look, "", &format!("Show all {}", paintings.len()), false, 96.0).clicked() {
+            self.kind = "all";
+            self.page = Page::Paintings;
+        }
+        if let Some(a) = ask {
+            self.tell(a);
         }
     }
 
@@ -845,7 +938,7 @@ impl App {
         let burst = self.burst(ui.ctx());
         let mac = cfg!(target_os = "macos");
         let on_settings = !matches!(self.page, Page::Wall | Page::Paintings);
-        let hint = if on_settings { "Find a setting" } else { "Find a painting" };
+        let hint = if on_settings { "Settings and paintings" } else { "Find a painting" };
         if mac && parts::search(ui, look, hint, &mut self.search).changed() && !on_settings {
             self.page = Page::Paintings;
         }

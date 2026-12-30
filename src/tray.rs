@@ -12,9 +12,13 @@ enum Do {
     Previous,
     Pause,
     Favorite,
+    Away,
     Open,
     Quit,
 }
+
+#[cfg(not(target_os = "linux"))]
+const ALL: [Do; 7] = [Do::Next, Do::Previous, Do::Pause, Do::Favorite, Do::Away, Do::Open, Do::Quit];
 
 /// The words of the menu now, top to bottom. Nothing is a line.
 fn menu(a: &Answer) -> Vec<Option<(Do, &'static str, bool)>> {
@@ -23,9 +27,10 @@ fn menu(a: &Answer) -> Vec<Option<(Do, &'static str, bool)>> {
     vec![
         Some((Do::Next, "Next painting", true)),
         Some((Do::Previous, "Previous painting", !s.before.is_empty())),
-        Some((Do::Pause, if s.paused { "Resume" } else { "Pause" }, true)),
+        Some((Do::Pause, if s.paused { "Resume" } else { "Pause" }, !s.away)),
         Some((Do::Favorite, if liked { "Remove from favorites" } else { "Add to favorites" }, !s.now.is_empty())),
         None,
+        Some((Do::Away, if s.away { "Back to Umber" } else { crate::wall::PLAIN }, s.away || a.can_leave)),
         Some((Do::Open, "Open Umber", true)),
         None,
         Some((Do::Quit, "Quit", true)),
@@ -33,7 +38,7 @@ fn menu(a: &Answer) -> Vec<Option<(Do, &'static str, bool)>> {
 }
 
 fn tip(a: &Answer) -> String {
-    match a.state.now.first().and_then(|id| crate::catalog::get(id)) {
+    match a.state.now.first().filter(|_| !a.state.away).and_then(|id| crate::catalog::get(id)) {
         // Windows cuts off long tips.
         Some(p) => format!("{}\n{}", p.title, p.by()).chars().take(120).collect(),
         None => crate::NAME.into(),
@@ -51,6 +56,7 @@ fn act(what: Do, running: &Running) {
                 running.tell(Ask::Favorite { id: id.clone(), on: !state.favorites.contains(id) });
             }
         }
+        Do::Away => running.tell(Ask::Away { on: !state.away }),
         Do::Open => {
             let _ = startup::spawn(&["open"]);
         }
@@ -175,8 +181,7 @@ mod system {
         let Some(running) = Running::start(|_| wake(WM_APP), || wake(WM_QUIT)) else { return 0 };
         let r = running.clone();
         MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
-            let all = [Do::Next, Do::Previous, Do::Pause, Do::Favorite, Do::Open, Do::Quit];
-            if let Some(what) = all.iter().find(|w| e.id.0 == format!("{w:?}")) {
+            if let Some(what) = ALL.iter().find(|w| e.id.0 == format!("{w:?}")) {
                 act(*what, &r);
             }
         })));
@@ -302,8 +307,7 @@ mod system {
         let Some(running) = Running::start(|a| update(a.clone()), || std::process::exit(0)) else { return 0 };
         let r = running.clone();
         MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
-            let all = [Do::Next, Do::Previous, Do::Pause, Do::Favorite, Do::Open, Do::Quit];
-            if let Some(what) = all.iter().find(|w| e.id.0 == format!("{w:?}")) {
+            if let Some(what) = ALL.iter().find(|w| e.id.0 == format!("{w:?}")) {
                 act(*what, &r);
             }
         })));

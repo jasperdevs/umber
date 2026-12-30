@@ -149,6 +149,7 @@ pub mod icon {
     pub const DISMISS: &str = "\u{f369}";
     pub const FILTER: &str = "\u{f406}";
     pub const HOURGLASS: &str = "\u{ef6b}";
+    pub const TUNE: &str = "\u{f587}";
     pub const RESET: &str = "\u{f19f}";
 }
 
@@ -166,7 +167,7 @@ pub fn fonts() -> egui::FontDefinitions {
     let strong = FontFamily::Name("strong".into());
     let icons = FontFamily::Name("icons".into());
     let text = [FontFamily::Proportional, FontFamily::Monospace];
-    if let Some(data) = system_font() {
+    if let Some(data) = crate::fonts::system() {
         // The same file has every weight. A file with only one shows that one.
         let mut regular = FontData::from_owned(data);
         let mut heavy = regular.clone();
@@ -176,59 +177,12 @@ pub fn fonts() -> egui::FontDefinitions {
         add("strong", heavy, std::slice::from_ref(&strong));
     }
     // Letters that the first one lacks.
-    if let Some(data) = other_font() {
+    if let Some(data) = crate::fonts::other() {
         add("other", FontData::from_owned(data), &[FontFamily::Proportional, FontFamily::Monospace, strong]);
     }
     add("icons", FontData::from_static(include_bytes!("../../assets/window/icons.ttf")), std::slice::from_ref(&icons));
     add("icons-filled", FontData::from_static(include_bytes!("../../assets/window/icons-filled.ttf")), &[icons]);
     f
-}
-
-#[cfg(windows)]
-fn windows_font(name: &str) -> Option<Vec<u8>> {
-    let dir = std::env::var_os("WINDIR").map(std::path::PathBuf::from).unwrap_or_else(|| "C:\\Windows".into());
-    std::fs::read(dir.join("Fonts").join(name)).ok()
-}
-
-#[cfg(windows)]
-fn system_font() -> Option<Vec<u8>> {
-    windows_font("SegUIVar.ttf").or_else(|| windows_font("segoeui.ttf")).or_else(|| windows_font("arial.ttf"))
-}
-
-#[cfg(windows)]
-fn other_font() -> Option<Vec<u8>> {
-    windows_font("segoeui.ttf")
-}
-
-#[cfg(target_os = "macos")]
-fn system_font() -> Option<Vec<u8>> {
-    ["/System/Library/Fonts/SFNS.ttf", "/System/Library/Fonts/Helvetica.ttc"].iter().find_map(|p| std::fs::read(p).ok())
-}
-
-#[cfg(target_os = "macos")]
-fn other_font() -> Option<Vec<u8>> {
-    std::fs::read("/System/Library/Fonts/Supplemental/Arial Unicode.ttf").ok()
-}
-
-#[cfg(target_os = "linux")]
-fn fontconfig(name: &str) -> Option<Vec<u8>> {
-    let out = std::process::Command::new("fc-match").args(["-f", "%{family}\n%{file}", name]).output().ok()?;
-    let text = String::from_utf8_lossy(&out.stdout).into_owned();
-    let (family, file) = text.split_once('\n')?;
-    // fc-match always finds something. Only for "sans-serif" anything is right.
-    (name == "sans-serif" || family.to_lowercase().contains(&name.to_lowercase())).then(|| std::fs::read(file).ok())?
-}
-
-#[cfg(target_os = "linux")]
-fn system_font() -> Option<Vec<u8>> {
-    ["Adwaita Sans", "Inter", "Ubuntu Sans", "Ubuntu", "Noto Sans", "sans-serif"].iter().find_map(|n| fontconfig(n)).or_else(|| {
-        ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf"].iter().find_map(|p| std::fs::read(p).ok())
-    })
-}
-
-#[cfg(target_os = "linux")]
-fn other_font() -> Option<Vec<u8>> {
-    fontconfig("DejaVu Sans")
 }
 
 /// The color the person chose for the whole system.

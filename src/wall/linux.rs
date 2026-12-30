@@ -3,7 +3,10 @@
 //! GNOME, Cinnamon, Budgie, MATE, KDE Plasma and Xfce take the picture and do their own fade. Sway, Hyprland and the like
 //! show it with awww (once called swww) or swaybg. On plain X11, such as i3 or Openbox, Umber paints the root window itself.
 use super::{Hang, Screen};
-use crate::picture::{self, Bytes, Picture};
+use crate::{
+    label::Free,
+    picture::{self, Bytes, Picture},
+};
 use std::{
     path::{Path, PathBuf},
     process::{Command, Stdio},
@@ -101,6 +104,16 @@ pub fn screens() -> Vec<Screen> {
         // The others hang one picture on all screens, or Umber can't tell them apart.
         _ => one(),
     }
+}
+
+/// Every desktop and every distribution has another one. There Umber goes back to what hung before it.
+pub fn plain() -> Option<PathBuf> {
+    None
+}
+
+/// The desktops don't say where their panels are, so this leaves room for a usual one at the top and at the bottom.
+pub fn free(_: &Screen) -> Free {
+    Free { top: 0.04, bottom: 0.96, ..Free::ALL }
 }
 
 pub fn busy() -> bool {
