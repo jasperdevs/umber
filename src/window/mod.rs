@@ -3,7 +3,7 @@ mod look;
 mod parts;
 
 use crate::{
-    NAME, REPOSITORY, VERSION, catalog,
+    NAME, REPOSITORY, VERSION, catalog, clock,
     catalog::Painting,
     engine::seconds_now,
     ipc,
@@ -51,6 +51,7 @@ const PLACES: &[(Page, &str, &str, &str)] = &[
     (Page::Look, "Light", "dim", icon::BRIGHTNESS),
     (Page::Look, "Light", "night", icon::TIMER),
     (Page::Look, "Light", "night-dim", icon::BRIGHTNESS),
+    (Page::Look, "Light", "night-when", icon::DESKTOP),
     (Page::Look, "Light", "night-from", icon::TIMER),
     (Page::Look, "Light", "night-until", icon::TIMER),
     (Page::Look, "Name of the painting", "label", icon::INFO),
@@ -425,6 +426,18 @@ impl App {
         if name == "space" && self.answer.kept > 0 {
             text = format!("{} Now {} take {}.", a.text, count(self.answer.kept), size(self.answer.kept_bytes));
         }
+        if name == "night-when" && self.answer.state.settings.needs_place() {
+            text = match &self.answer.state.settings.place {
+                Some(p) => {
+                    let from = if p.exact { "where you are" } else { "your time zone" };
+                    match p.next(seconds_now()) {
+                        Some((set, rise)) => format!("Sunset is at {}, sunrise at {}, going by {from}.", clock::written(set), clock::written(rise)),
+                        None => "The sun doesn't rise or set where you are today.".into(),
+                    }
+                }
+                None => "Umber can't tell where you are. Choose your own times.".into(),
+            };
+        }
         parts::row(ui, look, picture, a.title, &text, width, place, |ui| {
             if is_switch {
                 if parts::switch(ui, look, a.title, now == "on") {
@@ -467,6 +480,7 @@ impl App {
             .filter(|p| p.0 == page)
             // What belongs to a switch is only there while that is on.
             .filter(|p| p.2.split_once('-').is_none_or(|(switch, _)| self.answer.state.settings.get(switch).is_none_or(|v| v == "on")))
+            .filter(|p| !matches!(p.2, "night-from" | "night-until") || self.answer.state.settings.night_when == "times")
             .collect();
         for (i, p) in rows.iter().enumerate() {
             if p.1 != section {

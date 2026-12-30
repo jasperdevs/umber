@@ -36,6 +36,14 @@ pub fn until(then: u32, now: u32) -> u32 {
     (then + DAY - now - 1) % DAY + 1
 }
 
+/// A time in seconds since 1970 as the clock here says it: "4:38 PM". For times that are at most a day away.
+pub fn written(time: u64) -> String {
+    let ahead = time as i64 - crate::engine::seconds_now() as i64;
+    let minutes = (now() as i64 + ahead).rem_euclid(DAY as i64) / 60;
+    let (h, m) = (minutes / 60, minutes % 60);
+    format!("{}:{m:02} {}", (h + 11) % 12 + 1, if h < 12 { "AM" } else { "PM" })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

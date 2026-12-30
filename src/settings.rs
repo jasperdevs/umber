@@ -1,5 +1,5 @@
 //! What the person chose, and where Umber is right now.
-use crate::{catalog, catalog::Painting, clock, places};
+use crate::{catalog, catalog::Painting, clock, engine::seconds_now, places, sun::Place};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -56,6 +56,7 @@ pub const LABEL_FONT: &[(&str, &str)] = &[
     ("hand", "Handwriting"),
 ];
 pub const LABEL_SIZE: &[(&str, &str)] = &[("small", "Small"), ("medium", "Medium"), ("large", "Large")];
+pub const NIGHT_WHEN: &[(&str, &str)] = &[("sun", "Sunset to sunrise"), ("times", "Times I choose")];
 pub const TIMES: &[(&str, &str)] = &[
     ("0:00", "Midnight"), ("0:30", "12:30 AM"), ("1:00", "1 AM"), ("1:30", "1:30 AM"), ("2:00", "2 AM"), ("2:30", "2:30 AM"),
     ("3:00", "3 AM"), ("3:30", "3:30 AM"), ("4:00", "4 AM"), ("4:30", "4:30 AM"), ("5:00", "5 AM"), ("5:30", "5:30 AM"),
@@ -87,6 +88,11 @@ pub struct Settings {
     pub night: String,
     #[serde(rename = "night-dim")]
     pub night_dim: String,
+    #[serde(rename = "night-when")]
+    pub night_when: String,
+    /// Where the sun sets. The person doesn't choose this, Umber finds it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub place: Option<Place>,
     #[serde(rename = "night-from")]
     pub night_from: String,
     #[serde(rename = "night-until")]
@@ -120,6 +126,8 @@ impl Default for Settings {
             between: s("stay"),
             night: s("off"),
             night_dim: s("60"),
+            night_when: s("times"),
+            place: None,
             night_from: s("20:00"),
             night_until: s("7:00"),
             label: s("off"),
@@ -145,8 +153,9 @@ pub const ABOUT: &[About] = &[
     About { name: "transition", title: "Transition", text: "How one painting becomes the next." },
     About { name: "seconds", title: "Transition time", text: "How long that takes. A cut takes no time." },
     About { name: "dim", title: "Dim", text: "Makes every painting darker, so icons and eyes have it easier." },
-    About { name: "night", title: "Dim at certain times", text: "Another dim for a part of the day, such as the evening." },
+    About { name: "night", title: "Dim at certain times", text: "Another dim for a part of the day, such as when it is dark outside." },
     About { name: "night-dim", title: "Dim at these times", text: "The rest of the day has the dim above." },
+    About { name: "night-when", title: "When", text: "Sunset and sunrise where you are, or your own times." },
     About { name: "night-from", title: "From", text: "When it starts." },
     About { name: "night-until", title: "Until", text: "When it ends." },
     About { name: "label", title: "Name on the wallpaper", text: "Shows the title, the painter and the year." },
@@ -180,6 +189,7 @@ pub fn choices(name: &str) -> Option<Vec<(&'static str, &'static str)>> {
         "space" => SPACE.to_vec(),
         "label-place" => LABEL_PLACE.to_vec(),
         "label-dim" | "night-dim" => DIM.to_vec(),
+        "night-when" => NIGHT_WHEN.to_vec(),
         "night-from" | "night-until" => TIMES.to_vec(),
         "label-font" => LABEL_FONT.to_vec(),
         "label-size" => LABEL_SIZE.to_vec(),
@@ -207,6 +217,7 @@ impl Settings {
             "between" => &mut self.between,
             "night" => &mut self.night,
             "night-dim" => &mut self.night_dim,
+            "night-when" => &mut self.night_when,
             "night-from" => &mut self.night_from,
             "night-until" => &mut self.night_until,
             "label" => &mut self.label,
@@ -258,20 +269,30 @@ impl Settings {
 
     /// 0 leaves the painting as it is, 90 takes away most of the light.
     pub fn dim_percent(&self) -> u32 {
-        self.dim_at(clock::now())
+        self.dim_at(clock::now(), seconds_now())
+    }
+
+    /// The other dim goes by the sun, so it matters where the computer is.
+    pub fn needs_place(&self) -> bool {
+        self.night == "on" && self.night_when == "sun"
     }
 
     fn night_times(&self) -> Option<(u32, u32)> {
-        (self.night == "on").then(|| Some((clock::read(&self.night_from)?, clock::read(&self.night_until)?)))?
+        (self.night == "on" && self.night_when != "sun").then(|| Some((clock::read(&self.night_from)?, clock::read(&self.night_until)?)))?
     }
 
-    fn dim_at(&self, now: u32) -> u32 {
-        let night = self.night_times().is_some_and(|(from, until)| clock::is_between(from, until, now));
+    /// The first one is what the clock says, the second one is the same in seconds since 1970.
+    fn dim_at(&self, now: u32, time: u64) -> u32 {
+        let dark = self.needs_place() && self.place.as_ref().is_some_and(|p| p.is_dark(time));
+        let night = dark || self.night_times().is_some_and(|(from, until)| clock::is_between(from, until, now));
         if night { &self.night_dim } else { &self.dim }.parse().unwrap_or(0)
     }
 
     /// Seconds until another dim begins, or nothing if it is the same all day.
     pub fn dim_changes_in(&self) -> Option<u64> {
+        if self.needs_place() {
+            return self.place.as_ref().map(|p| p.changes_in(seconds_now()));
+        }
         let now = clock::now();
         self.night_times().map(|(from, until)| clock::until(from, now).min(clock::until(until, now)) as u64)
     }
@@ -462,10 +483,17 @@ mod tests {
     fn the_evening_has_its_own_dim() {
         let mut s = State { now: vec!["x".into()], due: 5000, ..Default::default() };
         s.settings.set("dim", "10").unwrap();
-        assert_eq!((s.settings.dim_at(22 * 3600), s.settings.dim_changes_in()), (10, None));
+        assert_eq!((s.settings.dim_at(22 * 3600, 0), s.settings.dim_changes_in()), (10, None));
         assert_eq!(s.next_start(1000), Some(5000));
         s.settings.set("night", "on").unwrap();
-        assert_eq!((s.settings.dim_at(22 * 3600), s.settings.dim_at(12 * 3600)), (60, 10));
+        assert_eq!((s.settings.dim_at(22 * 3600, 0), s.settings.dim_at(12 * 3600, 0)), (60, 10));
+        // By the sun it is noon and midnight in London, whatever the clock here says.
+        let mut sun = s.settings.clone();
+        sun.set("night-when", "sun").unwrap();
+        assert_eq!((sun.dim_at(22 * 3600, 1_710_892_800), sun.dim_changes_in()), (10, None), "nobody knows where it is");
+        sun.place = Place::of_zone("Europe/London");
+        assert_eq!((sun.dim_at(12 * 3600, 1_710_892_800), sun.dim_at(22 * 3600, 1_710_936_000)), (60, 10));
+        assert!(sun.dim_changes_in().is_some());
         s.paused = true;
         assert!(s.next_start(1000).is_some(), "a painting that stays gets dim too");
         s.hung_dim = Some(90);

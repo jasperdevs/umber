@@ -1,5 +1,9 @@
 # What is new
 
+## 0.1.5
+
+**Dim at certain times** can follow the sun: under **When**, choose **Sunset to sunrise**, or run `umber settings night-when sun`. Umber works the times out itself. Windows tells it roughly where you are if you allow that, and otherwise it goes by your time zone.
+
 ## 0.1.4
 
 Paintings can be dimmer at certain times of the day. Turn on **Dim at certain times** on the Look page, and choose how much, from when, and until when. In the terminal that is `umber settings night on`, with `night-dim`, `night-from` and `night-until`.

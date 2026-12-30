@@ -6,7 +6,9 @@ use crate::{
     picture::{self, Bytes},
     places,
     settings::{Settings, State},
-    startup, store, wake, wall,
+    startup, store,
+    sun::{self, Place},
+    wake, wall,
     wall::{Hang, Screen},
 };
 use std::{
@@ -202,6 +204,28 @@ impl Engine {
         done
     }
 
+    /// Finds out where the sun sets, if that matters. The time zone says it at once, and only roughly.
+    fn find_place(&mut self) {
+        let s = &mut self.state.settings;
+        if s.needs_place() {
+            let zone = sun::zone();
+            if s.place.as_ref().is_none_or(|p| p.zone != zone) {
+                s.place = Place::of_zone(&zone);
+            }
+        }
+    }
+
+    /// The system knows it better, but may need some seconds.
+    fn ask_place(&mut self) {
+        if self.state.settings.needs_place()
+            && let Some(p) = &mut self.state.settings.place
+            && !p.asked
+        {
+            p.ask();
+            self.save();
+        }
+    }
+
     fn known(id: &str) -> Result<&'static catalog::Painting, String> {
         catalog::find(id).ok_or_else(|| format!("There is no painting \"{id}\"."))
     }
@@ -258,6 +282,11 @@ impl Engine {
             Ask::Set { name, value } => {
                 let old = self.state.settings.clone();
                 self.state.settings.set(name, value)?;
+                if name == "night" || name == "night-when" {
+                    // Turned on again, it also asks again where it is.
+                    self.state.settings.place = None;
+                }
+                self.find_place();
                 if name == "startup" {
                     // Also when it was on already, because until the welcome page is done nothing is written.
                     self.state.welcomed = true;
@@ -457,7 +486,9 @@ impl Running {
                 }
                 let mut ahead = engine.state.welcomed;
                 loop {
+                    engine.find_place();
                     if std::mem::take(&mut ahead) {
+                        engine.ask_place();
                         engine.look_ahead();
                         tell(&engine);
                     }

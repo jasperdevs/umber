@@ -11,6 +11,7 @@ pub mod places;
 pub mod settings;
 pub mod startup;
 pub mod store;
+pub mod sun;
 pub mod tray;
 pub mod wake;
 pub mod wall;
