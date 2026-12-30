@@ -5,14 +5,14 @@ use crate::{
     picture::{self, Bytes},
     places,
     settings::State,
-    startup, store, wall,
+    startup, store, wake, wall,
     wall::{Hang, Screen},
 };
 use std::{
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         mpsc,
     },
     time::{Duration, SystemTime, UNIX_EPOCH},
@@ -273,9 +273,13 @@ impl Engine {
 
     /// Does it, saves, and says how things are now.
     pub fn handle(&mut self, ask: &Ask) -> Answer {
+        let closed = self.state.closes();
         self.error = self.work(ask).err();
         if *ask != Ask::Status {
             self.save();
+            if let Err(e) = wake::follow(&self.state, closed) {
+                self.error.get_or_insert(e);
+            }
         }
         let mut a = self.answer();
         a.error = self.error.clone();
@@ -335,25 +339,35 @@ fn tidy_dimmed(keep: &[PathBuf]) {
     }
 }
 
+/// How many seconds it waits for more to do before it closes. The window asks every second.
+const STAYS: u64 = 10;
+
 /// The engine on a thread of its own, for the app that waits next to the clock.
 #[derive(Clone)]
 pub struct Running {
     send: mpsc::Sender<(Ask, Option<mpsc::Sender<Answer>>)>,
     last: Arc<Mutex<Answer>>,
     working: Arc<AtomicBool>,
+    /// When the window or a command last asked something.
+    asked: Arc<AtomicU64>,
 }
 
 impl Running {
     /// Nothing if Umber runs already. `changed` is called after everything that happened.
     pub fn start(changed: impl Fn(&Answer) + Send + 'static, quit: impl Fn() + Send + 'static) -> Option<Running> {
         let (send, receive) = mpsc::channel::<(Ask, Option<mpsc::Sender<Answer>>)>();
-        let me = Running { send, last: Arc::default(), working: Arc::default() };
+        let me = Running { send, last: Arc::default(), working: Arc::default(), asked: Arc::new(seconds_now().into()) };
         let mut engine = Engine::load();
         // Without asking the system yet, so that the start takes no time.
         me.last.lock().unwrap_or_else(|e| e.into_inner()).state = engine.state.clone();
         let there = me.clone();
         let answered = ipc::listen(ipc::Who::Background, move |line| match serde_json::from_str::<Ask>(line) {
-            Ok(ask) => serde_json::to_string(&there.ask(ask)).unwrap_or_default(),
+            Ok(ask) => {
+                there.asked.store(seconds_now(), Ordering::Relaxed);
+                let a = there.ask(ask);
+                there.asked.store(seconds_now(), Ordering::Relaxed);
+                serde_json::to_string(&a).unwrap_or_default()
+            }
             Err(_) => "{}".into(),
         });
         if !answered {
@@ -383,13 +397,22 @@ impl Running {
                     }
                     // Looks at the clock itself at least once a minute, because a sleeping computer doesn't count the seconds.
                     let more = engine.state.welcomed && engine.fetch_one_more();
-                    let wait = if more { 1 } else if engine.state.paused || engine.state.due == 0 { 60 } else { engine.state.due.saturating_sub(seconds_now()).clamp(1, 60) };
+                    let closes = engine.state.closes();
+                    if closes && !more && !engine.is_due() && seconds_now().saturating_sub(inner.asked.load(Ordering::Relaxed)) > STAYS {
+                        match wake::follow(&engine.state, true) {
+                            Ok(()) => return quit(),
+                            // Then it stays, so that the paintings go on.
+                            Err(e) => engine.error = Some(e),
+                        }
+                    }
+                    let wait = if more || closes { 1 } else if engine.state.paused || engine.state.due == 0 { 60 } else { engine.state.due.saturating_sub(seconds_now()).clamp(1, 60) };
                     crate::picture::give_back_memory();
                     match receive.recv_timeout(Duration::from_secs(wait)) {
                         Ok((Ask::Quit, reply)) => {
                             if let Some(r) = reply {
                                 let _ = r.send(engine.answer());
                             }
+                            let _ = wake::clear();
                             quit();
                         }
                         Ok((ask, reply)) => {
@@ -412,7 +435,7 @@ impl Running {
                             }
                             if engine.is_due() {
                                 if engine.state.settings.busy == "on" && wall::busy() {
-                                    engine.state.due = seconds_now() + 60;
+                                    engine.state.due = seconds_now() + if engine.state.closes() { 300 } else { 60 };
                                     continue;
                                 }
                                 inner.working.store(true, Ordering::Relaxed);

@@ -186,20 +186,27 @@ mod system {
                 click(&r);
             }
         }));
-        let mut tray = Tray::new(&running.ask(Ask::Status));
+        // With "Close" there is no icon, not even while a painting changes.
+        let shown = |tray: &mut Option<Tray>| {
+            let a = running.ask(Ask::Status);
+            match tray {
+                _ if a.state.closes() => *tray = None,
+                Some(t) => t.update(&a),
+                // At login the taskbar can come later than Umber.
+                None => *tray = Tray::new(&a),
+            }
+        };
+        let mut tray = None;
+        shown(&mut tray);
         unsafe {
             // The theme of the taskbar can change at any time. A look each minute costs nothing.
             SetTimer(None, 0, 60_000, None);
             while GetMessageW(&mut m, None, 0, 0).as_bool() {
                 match (m.hwnd.is_invalid(), m.message) {
-                    (true, WM_APP) => match &mut tray {
-                        Some(t) => t.update(&running.ask(Ask::Status)),
-                        None => tray = Tray::new(&running.ask(Ask::Status)),
-                    },
+                    (true, WM_APP) => shown(&mut tray),
                     (true, WM_TIMER) => match &mut tray {
                         Some(t) => t.theme(),
-                        // At login the taskbar can come later than Umber.
-                        None => tray = Tray::new(&running.ask(Ask::Status)),
+                        None => shown(&mut tray),
                     },
                     _ => {
                         let _ = TranslateMessage(&m);

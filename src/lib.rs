@@ -9,6 +9,7 @@ pub mod settings;
 pub mod startup;
 pub mod store;
 pub mod tray;
+pub mod wake;
 pub mod wall;
 pub mod window;
 

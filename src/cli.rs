@@ -5,7 +5,7 @@ use crate::{
     ipc,
     ipc::{Answer, Ask},
     settings::{self, ABOUT},
-    startup, store,
+    startup, store, wake,
 };
 use std::io::{IsTerminal, Write};
 
@@ -65,7 +65,15 @@ fn trouble(text: &str) -> i32 {
 
 /// The app does it if it runs. Otherwise it is done right here.
 fn do_it(ask: Ask) -> Answer {
-    ipc::ask(&ask).unwrap_or_else(|| Engine::load().handle(&ask))
+    ipc::ask(&ask).unwrap_or_else(|| {
+        let mut engine = Engine::load();
+        let closed = engine.state.closes();
+        let a = engine.handle(&ask);
+        if closed && !engine.state.closes() {
+            let _ = startup::spawn(&["background"]);
+        }
+        a
+    })
 }
 
 fn painting_line(p: &catalog::Painting) -> String {
@@ -230,7 +238,9 @@ pub fn run(args: Vec<String>) -> i32 {
         "restore" => do_it(Ask::Restore).error.map_or(0, |e| trouble(&e)),
         "open" => startup::spawn(&["open"]).map_or_else(|e| trouble(&e), |_| 0),
         "quit" => {
-            if ipc::ask(&Ask::Quit).is_none() {
+            let running = ipc::ask(&Ask::Quit).is_some();
+            let _ = wake::clear();
+            if !running && !settings::State::load().closes() {
                 note("Umber isn't running.");
             }
             0

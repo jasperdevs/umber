@@ -12,7 +12,7 @@ pub fn program() -> PathBuf {
 }
 
 /// A test must not change how the computer starts.
-fn is_test() -> bool {
+pub fn is_test() -> bool {
     std::env::var_os("UMBER_HOME").is_some()
 }
 

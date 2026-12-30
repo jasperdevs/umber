@@ -37,6 +37,8 @@ enum Page {
 const PLACES: &[(Page, &str, &str, &str)] = &[
     (Page::General, "Startup", "startup", icon::POWER),
     (Page::General, "Startup", "tray", icon::CLICK),
+    #[cfg(windows)]
+    (Page::General, "Startup", "between", icon::HOURGLASS),
     (Page::General, "On this computer", "space", icon::STORAGE),
     (Page::Changing, "Time", "every", icon::TIMER),
     (Page::Changing, "Time", "busy", icon::GAMES),

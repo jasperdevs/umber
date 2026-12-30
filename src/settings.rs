@@ -54,6 +54,7 @@ pub struct Settings {
     pub startup: String,
     pub busy: String,
     pub tray: String,
+    pub between: String,
 }
 
 impl Default for Settings {
@@ -71,6 +72,7 @@ impl Default for Settings {
             startup: s("on"),
             busy: s("on"),
             tray: s("next"),
+            between: s("stay"),
         }
     }
 }
@@ -93,10 +95,15 @@ pub const ABOUT: &[About] = &[
     About { name: "busy", title: "Wait for games and films", text: "Nothing changes while an app fills the screen." },
     About { name: "startup", title: "Launch on startup", text: "Start Umber when you log in." },
     About { name: "tray", title: "Icon left click", text: "What happens when you click Umber's icon." },
+    // Only Windows can wake Umber at any time.
+    #[cfg(windows)]
+    About { name: "between", title: "Between paintings", text: "Closed, it uses no memory and has no icon. Windows starts it for the next one." },
     About { name: "space", title: "Space for paintings", text: "Older ones make room for new ones. Favorites stay." },
 ];
 
 pub const TRAY: &[(&str, &str)] = &[("next", "Next painting"), ("open", "Open Umber")];
+
+pub const BETWEEN: &[(&str, &str)] = &[("stay", "Stay next to the clock"), ("close", "Close")];
 
 pub fn choices(name: &str) -> Option<Vec<(&'static str, &'static str)>> {
     Some(match name {
@@ -110,6 +117,7 @@ pub fn choices(name: &str) -> Option<Vec<(&'static str, &'static str)>> {
         "space" => SPACE.to_vec(),
         "startup" | "busy" => YES.to_vec(),
         "tray" => TRAY.to_vec(),
+        "between" if cfg!(windows) => BETWEEN.to_vec(),
         _ => return None,
     })
 }
@@ -128,6 +136,7 @@ impl Settings {
             "startup" => &mut self.startup,
             "busy" => &mut self.busy,
             "tray" => &mut self.tray,
+            "between" => &mut self.between,
             _ => return None,
         })
     }
@@ -222,6 +231,11 @@ impl State {
 
     pub fn save(&self) -> std::io::Result<()> {
         places::write_whole(&file(), &serde_json::to_vec_pretty(self)?)
+    }
+
+    /// Nothing of Umber runs between two paintings.
+    pub fn closes(&self) -> bool {
+        cfg!(windows) && self.welcomed && self.settings.between == "close"
     }
 
     pub fn fits(&self, p: &Painting) -> bool {

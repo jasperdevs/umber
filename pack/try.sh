@@ -49,10 +49,18 @@ for page in wall paintings look; do
     # The Windows test computers have no graphics driver.
     if grep -q "requires opengl" window.log; then echo "skipped the window, $page: no OpenGL here"; else [ -s pictures/window-$page.jpg ]; ok $? "the window, $page"; cat window.log; fi
 done
+if [ -z "$startup" ]; then
+    "$umber" settings every 1m; "$umber" settings between close; ok $? "it may close between paintings"
+    before=$("$umber" now); sleep 20; ! running; ok $? "nothing runs between paintings"
+    for i in $(seq 60); do [ "$before" != "$("$umber" now)" ] && break; sleep 2; done
+    [ "$before" != "$("$umber" now)" ]; ok $? "Windows started it for the next one"
+    "$umber" settings between stay; sleep 3; running; ok $? "it stays again"; "$umber" settings every 30m
+fi
 "$umber" restore; r=$?; if [ $os != Linux ]; then ok $r "the old wallpaper is back"; sleep 3; shot 4-restored; fi
 "$umber" settings startup off
 if [ -n "$startup" ]; then [ ! -f "$startup" ]; ok $? "the startup file is gone"; fi
 "$umber" quit; ok $? "quit"; sleep 2; ! running; ok $? "nothing is left running"
+if [ -z "$startup" ]; then [ -z "$(powershell -NoProfile -Command "Get-ScheduledTask 'Umber *' -ErrorAction SilentlyContinue")" ]; ok $? "no start is left behind"; fi
 case $os in
 MINGW*|MSYS*) MSYS2_ARG_CONV_EXCL='*' "$LOCALAPPDATA/Programs/Umber/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES; sleep 8; [ ! -e "$LOCALAPPDATA/Programs/Umber/umber.exe" ]; ok $? "it uninstalls" ;;
 Linux) sudo dpkg -r umber; ok $? "it uninstalls"; mkdir t; tar -C t -xzf dist/*.tar.gz; t/Umber/install.sh; ~/.local/bin/umber --version; ok $? "the tar.gz installs"; t/Umber/install.sh remove; [ ! -e ~/.local/bin/umber ]; ok $? "and goes away" ;;

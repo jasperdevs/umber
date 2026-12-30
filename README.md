@@ -49,7 +49,7 @@ For all others from 2022 or later: [x64](https://github.com/jasperdevs/umber/rel
 - **Dim.** Takes light away from all paintings, up to 90%, so that your icons and your eyes have it easier.
 - **Only what you like.** Favorites, dark ones, light ones, or only the sea. Hide a painting and it never comes back.
 - **More than one screen.** A different painting on each, or the same on all.
-- **Stays out of the way.** It waits while a game or a film fills the screen.
+- **Stays out of the way.** It waits while a game or a film fills the screen. On Windows it can also close between paintings, so that nothing of it runs until the next one is due.
 
 <p align="center">
   <img src="assets/readme/look.webp" alt="The page where you choose the transition and the dimming" width="100%" />
