@@ -46,7 +46,7 @@ For all others from 2022 or later: [x64](https://github.com/jasperdevs/umber/rel
 - **Real 4K, small files.** Every painting is 3840 x 2160 and about 1.6 MB. Only the ones you see are downloaded, and Umber keeps at most 500 MB of them unless you change that.
 - **Changes when you like.** From every minute to every week, or only when you say so. Shuffled, by painter, or by year.
 - **Fade, or just a cut.** Also through black, slide, wipe, and circle, from 0.3 to 10 seconds.
-- **Dim.** Takes light away from all paintings, up to 90%, so that your icons and your eyes have it easier.
+- **Dim.** Takes light away from all paintings, up to 90%, so that your icons and your eyes have it easier. The evening can have a dim of its own.
 - **The name on the wallpaper.** Title, painter and year, if you want them. You choose the corner, the font, the size, and how dim they are.
 - **A break from it.** One click hangs the wallpaper of Windows or your Mac, and one more brings the painting back.
 - **Only what you like.** Favorites, dark ones, light ones, or only the sea. Hide a painting and it never comes back.

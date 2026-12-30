@@ -1,5 +1,9 @@
 # What is new
 
+## 0.1.4
+
+Paintings can be dimmer at certain times of the day. Turn on **Dim at certain times** on the Look page, and choose how much, from when, and until when. In the terminal that is `umber settings night on`, with `night-dim`, `night-from` and `night-until`.
+
 ## 0.1.3
 
 - Go back to the wallpaper of Windows or of your Mac at any time, and return to the same painting with **Back to Umber**. It is on the General page, under the painting, in the menu of the icon, and in the terminal as `umber away` and `umber back`.

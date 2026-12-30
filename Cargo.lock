@@ -3243,7 +3243,7 @@ dependencies = [
 
 [[package]]
 name = "umber"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "block2 0.6.2",
  "dispatch2",
@@ -3254,6 +3254,7 @@ dependencies = [
  "interprocess",
  "jpeg-encoder",
  "ksni",
+ "libc",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-core-foundation",

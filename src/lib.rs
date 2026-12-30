@@ -1,6 +1,7 @@
 //! Umber hangs great paintings on your desktop. This is everything but the start of the program.
 pub mod catalog;
 pub mod cli;
+pub mod clock;
 pub mod engine;
 pub mod fonts;
 pub mod ipc;

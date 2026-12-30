@@ -49,6 +49,10 @@ const PLACES: &[(Page, &str, &str, &str)] = &[
     (Page::Look, "Transition", "transition", icon::TRANSITION),
     (Page::Look, "Transition", "seconds", icon::HOURGLASS),
     (Page::Look, "Light", "dim", icon::BRIGHTNESS),
+    (Page::Look, "Light", "night", icon::TIMER),
+    (Page::Look, "Light", "night-dim", icon::BRIGHTNESS),
+    (Page::Look, "Light", "night-from", icon::TIMER),
+    (Page::Look, "Light", "night-until", icon::TIMER),
     (Page::Look, "Name of the painting", "label", icon::INFO),
     (Page::Look, "Name of the painting", "label-place", icon::DESKTOP),
     (Page::Look, "Name of the painting", "label-dim", icon::BRIGHTNESS),
@@ -414,7 +418,7 @@ impl App {
         let list = settings::choices(name).unwrap_or_default();
         let now = self.answer.state.settings.get(name).unwrap_or_default();
         let mut value: Option<String> = None;
-        let is_slider = name == "dim" || name == "label-dim";
+        let is_slider = matches!(name, "dim" | "label-dim" | "night-dim");
         let is_switch = list.len() == 2 && list[0].0 == "on";
         let width = if is_switch { 72.0 } else if is_slider { 216.0 } else { 200.0 };
         let mut text = a.text.to_string();
@@ -458,7 +462,12 @@ impl App {
 
     fn settings_page(&mut self, ui: &mut Ui, look: &Look, page: Page) {
         let mut section = "";
-        let rows: Vec<_> = PLACES.iter().filter(|p| p.0 == page && (!p.2.starts_with("label-") || self.answer.state.settings.label == "on")).collect();
+        let rows: Vec<_> = PLACES
+            .iter()
+            .filter(|p| p.0 == page)
+            // What belongs to a switch is only there while that is on.
+            .filter(|p| p.2.split_once('-').is_none_or(|(switch, _)| self.answer.state.settings.get(switch).is_none_or(|v| v == "on")))
+            .collect();
         for (i, p) in rows.iter().enumerate() {
             if p.1 != section {
                 section = p.1;
@@ -528,7 +537,8 @@ impl App {
         let next = self.answer.state.to_come.last().and_then(|id| all.iter().position(|x| x.id == *id)).filter(|i| *i != now).unwrap_or((now + 1) % all.len());
         let (old, new) = (self.small(&ctx, now), self.small(&ctx, next));
         let s = &self.answer.state.settings;
-        let v = ui.data(|d| d.get_temp::<u32>(egui::Id::unique(("dim", "now")))).unwrap_or(s.dim_percent());
+        let held = |name: &str| ui.data(|d| d.get_temp::<u32>(egui::Id::unique((name, "now"))));
+        let v = held("dim").or(held("night-dim")).unwrap_or(s.dim_percent());
         let light = 1.0 - v as f32 / 100.0;
         let seconds = s.transition_ms() as f64 / 1000.0;
         // Forth, a moment to look, and back again.

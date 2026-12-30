@@ -22,6 +22,8 @@ pub enum Ask {
     Away { on: bool },
     /// The screens changed. Hangs again what should be there.
     Again,
+    /// The time of the day has another dim.
+    Light,
     /// Another Space of a Mac is seen, which may still have an older painting.
     Space,
     Quit,

@@ -127,7 +127,7 @@ impl Engine {
         if self.state.settings.label == "on" {
             // Each screen has a shape and a taskbar of its own.
             for (i, s) in screens.iter().enumerate() {
-                what.push(Hang { screen: s.clone(), file: labeled(&ids[i % ids.len()], &self.state.settings, s)? });
+                what.push(Hang { screen: s.clone(), file: labeled(&ids[i % ids.len()], &self.state.settings, dim, s)? });
             }
         } else {
             let mut files = Vec::new();
@@ -139,6 +139,7 @@ impl Engine {
         }
         wall::hang(&what, transition, ms)?;
         self.state.away = false;
+        self.state.hung_dim = Some(dim);
         tidy_dimmed(&what.iter().map(|h| h.file.clone()).collect::<Vec<_>>());
         if remember && !self.state.now.is_empty() && self.state.now != ids {
             self.state.before.push(std::mem::take(&mut self.state.now));
@@ -304,6 +305,7 @@ impl Engine {
                 None => self.work(&Ask::Restore),
             },
             Ask::Again => self.again("cut", 0),
+            Ask::Light => self.again("fade", 2000),
             Ask::Space => {
                 let right = self.state.now.iter().all(|id| wall::current().iter().any(|f| f.file_stem().is_some_and(|n| n.to_string_lossy().starts_with(id.as_str()))));
                 if right || self.state.paused || self.state.away || self.state.now.is_empty() { Ok(()) } else { self.again("cut", 0) }
@@ -372,13 +374,13 @@ fn dimmed(file: &Path, id: &str, percent: u32) -> Result<PathBuf, String> {
 }
 
 /// A copy with the name of the painting on it, in the shape of this screen. So the words are neither cut off nor under the taskbar.
-fn labeled(id: &str, s: &Settings, screen: &Screen) -> Result<PathBuf, String> {
+fn labeled(id: &str, s: &Settings, dim: u32, screen: &Screen) -> Result<PathBuf, String> {
     use std::hash::{Hash, Hasher};
     let p = Engine::known(id)?;
     let file = store::get(p)?;
     let free = wall::free(screen);
     let mut h = std::hash::DefaultHasher::new();
-    (&s.dim, &s.label_place, &s.label_dim, &s.label_font, &s.label_size, screen.width, screen.height, format!("{free:?}")).hash(&mut h);
+    (dim, &s.label_place, &s.label_dim, &s.label_font, &s.label_size, screen.width, screen.height, format!("{free:?}")).hash(&mut h);
     let to = places::paintings().join("dimmed").join(format!("{id}-{:x}.jpg", h.finish()));
     if !to.exists() {
         let mut p2 = picture::open(&file, Bytes::Rgba)?;
@@ -386,7 +388,7 @@ fn labeled(id: &str, s: &Settings, screen: &Screen) -> Result<PathBuf, String> {
         let scale = (p2.width as f32 / screen.width.max(1) as f32).min(p2.height as f32 / screen.height.max(1) as f32);
         let part = |n: u32| (n as f32 * scale).round().max(1.0) as u32;
         p2 = p2.fill(part(screen.width), part(screen.height))?;
-        p2.dim(s.dim_percent());
+        p2.dim(dim);
         if let Some(words) = label::set(p, s, p2.width, p2.height, free, 1.0) {
             words.draw(&mut p2);
         }
@@ -470,6 +472,7 @@ impl Running {
                         }
                     }
                     let wait = if more || closes { 1 } else if engine.state.paused || engine.state.away || engine.state.due == 0 { 60 } else { engine.state.due.saturating_sub(seconds_now()).clamp(1, 60) };
+                    let wait = engine.state.settings.dim_changes_in().map_or(wait, |s| wait.min(s));
                     crate::picture::give_back_memory();
                     match receive.recv_timeout(Duration::from_secs(wait)) {
                         Ok((Ask::Quit, reply)) => {
@@ -507,6 +510,9 @@ impl Running {
                                 inner.working.store(false, Ordering::Relaxed);
                                 tell(&engine);
                                 ahead = engine.error.is_none();
+                            } else if engine.state.dim_is_old() && !(engine.state.settings.busy == "on" && wall::busy()) {
+                                engine.handle(&Ask::Light);
+                                tell(&engine);
                             }
                         }
                         Err(mpsc::RecvTimeoutError::Disconnected) => return,

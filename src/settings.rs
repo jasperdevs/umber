@@ -1,5 +1,5 @@
 //! What the person chose, and where Umber is right now.
-use crate::{catalog, catalog::Painting, places};
+use crate::{catalog, catalog::Painting, clock, places};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -56,6 +56,16 @@ pub const LABEL_FONT: &[(&str, &str)] = &[
     ("hand", "Handwriting"),
 ];
 pub const LABEL_SIZE: &[(&str, &str)] = &[("small", "Small"), ("medium", "Medium"), ("large", "Large")];
+pub const TIMES: &[(&str, &str)] = &[
+    ("0:00", "Midnight"), ("0:30", "12:30 AM"), ("1:00", "1 AM"), ("1:30", "1:30 AM"), ("2:00", "2 AM"), ("2:30", "2:30 AM"),
+    ("3:00", "3 AM"), ("3:30", "3:30 AM"), ("4:00", "4 AM"), ("4:30", "4:30 AM"), ("5:00", "5 AM"), ("5:30", "5:30 AM"),
+    ("6:00", "6 AM"), ("6:30", "6:30 AM"), ("7:00", "7 AM"), ("7:30", "7:30 AM"), ("8:00", "8 AM"), ("8:30", "8:30 AM"),
+    ("9:00", "9 AM"), ("9:30", "9:30 AM"), ("10:00", "10 AM"), ("10:30", "10:30 AM"), ("11:00", "11 AM"), ("11:30", "11:30 AM"),
+    ("12:00", "Noon"), ("12:30", "12:30 PM"), ("13:00", "1 PM"), ("13:30", "1:30 PM"), ("14:00", "2 PM"), ("14:30", "2:30 PM"),
+    ("15:00", "3 PM"), ("15:30", "3:30 PM"), ("16:00", "4 PM"), ("16:30", "4:30 PM"), ("17:00", "5 PM"), ("17:30", "5:30 PM"),
+    ("18:00", "6 PM"), ("18:30", "6:30 PM"), ("19:00", "7 PM"), ("19:30", "7:30 PM"), ("20:00", "8 PM"), ("20:30", "8:30 PM"),
+    ("21:00", "9 PM"), ("21:30", "9:30 PM"), ("22:00", "10 PM"), ("22:30", "10:30 PM"), ("23:00", "11 PM"), ("23:30", "11:30 PM"),
+];
 pub const YES: &[(&str, &str)] = &[("on", "On"), ("off", "Off")];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -73,6 +83,14 @@ pub struct Settings {
     pub busy: String,
     pub tray: String,
     pub between: String,
+    /// Another dim between two times.
+    pub night: String,
+    #[serde(rename = "night-dim")]
+    pub night_dim: String,
+    #[serde(rename = "night-from")]
+    pub night_from: String,
+    #[serde(rename = "night-until")]
+    pub night_until: String,
     pub label: String,
     #[serde(rename = "label-place")]
     pub label_place: String,
@@ -100,6 +118,10 @@ impl Default for Settings {
             busy: s("on"),
             tray: s("next"),
             between: s("stay"),
+            night: s("off"),
+            night_dim: s("60"),
+            night_from: s("20:00"),
+            night_until: s("7:00"),
             label: s("off"),
             label_place: s("bottom-left"),
             label_dim: s("20"),
@@ -123,6 +145,10 @@ pub const ABOUT: &[About] = &[
     About { name: "transition", title: "Transition", text: "How one painting becomes the next." },
     About { name: "seconds", title: "Transition time", text: "How long that takes. A cut takes no time." },
     About { name: "dim", title: "Dim", text: "Makes every painting darker, so icons and eyes have it easier." },
+    About { name: "night", title: "Dim at certain times", text: "Another dim for a part of the day, such as the evening." },
+    About { name: "night-dim", title: "Dim at these times", text: "The rest of the day has the dim above." },
+    About { name: "night-from", title: "From", text: "When it starts." },
+    About { name: "night-until", title: "Until", text: "When it ends." },
     About { name: "label", title: "Name on the wallpaper", text: "Shows the title, the painter and the year." },
     About { name: "label-place", title: "Name position", text: "Where the name stands." },
     About { name: "label-dim", title: "Name dimness", text: "How much the name fades into the painting." },
@@ -153,10 +179,11 @@ pub fn choices(name: &str) -> Option<Vec<(&'static str, &'static str)>> {
         "dim" => DIM.to_vec(),
         "space" => SPACE.to_vec(),
         "label-place" => LABEL_PLACE.to_vec(),
-        "label-dim" => DIM.to_vec(),
+        "label-dim" | "night-dim" => DIM.to_vec(),
+        "night-from" | "night-until" => TIMES.to_vec(),
         "label-font" => LABEL_FONT.to_vec(),
         "label-size" => LABEL_SIZE.to_vec(),
-        "startup" | "busy" | "label" => YES.to_vec(),
+        "startup" | "busy" | "label" | "night" => YES.to_vec(),
         "tray" => TRAY.to_vec(),
         "between" if cfg!(windows) => BETWEEN.to_vec(),
         _ => return None,
@@ -178,6 +205,10 @@ impl Settings {
             "busy" => &mut self.busy,
             "tray" => &mut self.tray,
             "between" => &mut self.between,
+            "night" => &mut self.night,
+            "night-dim" => &mut self.night_dim,
+            "night-from" => &mut self.night_from,
+            "night-until" => &mut self.night_until,
             "label" => &mut self.label,
             "label-place" => &mut self.label_place,
             "label-dim" => &mut self.label_dim,
@@ -227,7 +258,22 @@ impl Settings {
 
     /// 0 leaves the painting as it is, 90 takes away most of the light.
     pub fn dim_percent(&self) -> u32 {
-        self.dim.parse().unwrap_or(0)
+        self.dim_at(clock::now())
+    }
+
+    fn night_times(&self) -> Option<(u32, u32)> {
+        (self.night == "on").then(|| Some((clock::read(&self.night_from)?, clock::read(&self.night_until)?)))?
+    }
+
+    fn dim_at(&self, now: u32) -> u32 {
+        let night = self.night_times().is_some_and(|(from, until)| clock::is_between(from, until, now));
+        if night { &self.night_dim } else { &self.dim }.parse().unwrap_or(0)
+    }
+
+    /// Seconds until another dim begins, or nothing if it is the same all day.
+    pub fn dim_changes_in(&self) -> Option<u64> {
+        let now = clock::now();
+        self.night_times().map(|(from, until)| clock::until(from, now).min(clock::until(until, now)) as u64)
     }
 
     pub fn label_dim_percent(&self) -> u32 {
@@ -237,7 +283,7 @@ impl Settings {
     /// Whether a painting looks the same on the wall with these as with those.
     pub fn looks_like(&self, other: &Settings) -> bool {
         let words = |s: &Settings| (s.label == "on").then(|| [&s.label_place, &s.label_dim, &s.label_font, &s.label_size].map(String::clone));
-        self.dim == other.dim && words(self) == words(other)
+        self.dim_percent() == other.dim_percent() && words(self) == words(other)
     }
 
     pub fn space_bytes(&self) -> u64 {
@@ -253,6 +299,8 @@ pub struct State {
     pub paused: bool,
     /// The system's own wallpaper hangs there, until the person comes back.
     pub away: bool,
+    /// How dim the painting was made that hangs there.
+    pub hung_dim: Option<u32>,
     pub favorites: Vec<String>,
     pub hidden: Vec<String>,
     /// What hangs on each screen, in the order of the system.
@@ -294,6 +342,22 @@ impl State {
     /// Nothing of Umber runs between two paintings.
     pub fn closes(&self) -> bool {
         cfg!(windows) && self.welcomed && self.settings.between == "close"
+    }
+
+    /// Another time of the day has begun, and the painting still has the dim from before.
+    pub fn dim_is_old(&self) -> bool {
+        !self.away && !self.now.is_empty() && self.hung_dim.is_some_and(|d| d != self.settings.dim_percent())
+    }
+
+    /// When Umber has something to do next, in seconds since 1970.
+    pub fn next_start(&self, now: u64) -> Option<u64> {
+        if self.away {
+            return None;
+        }
+        let painting = (!self.paused && self.due > 0).then_some(self.due);
+        // Late because a game fills the screen: it tries again soon.
+        let dim = if self.dim_is_old() { Some(now + 300) } else { self.settings.dim_changes_in().map(|s| now + s) };
+        painting.into_iter().chain(dim).min()
     }
 
     pub fn fits(&self, p: &Painting) -> bool {
@@ -392,6 +456,22 @@ mod tests {
         assert!(!old.looks_like(&with(&[("dim", "30")])));
         assert!(!old.looks_like(&with(&[("label", "on")])));
         assert!(!with(&[("label", "on")]).looks_like(&with(&[("label", "on"), ("label-place", "top-right")])));
+    }
+
+    #[test]
+    fn the_evening_has_its_own_dim() {
+        let mut s = State { now: vec!["x".into()], due: 5000, ..Default::default() };
+        s.settings.set("dim", "10").unwrap();
+        assert_eq!((s.settings.dim_at(22 * 3600), s.settings.dim_changes_in()), (10, None));
+        assert_eq!(s.next_start(1000), Some(5000));
+        s.settings.set("night", "on").unwrap();
+        assert_eq!((s.settings.dim_at(22 * 3600), s.settings.dim_at(12 * 3600)), (60, 10));
+        s.paused = true;
+        assert!(s.next_start(1000).is_some(), "a painting that stays gets dim too");
+        s.hung_dim = Some(90);
+        assert!(s.dim_is_old() && s.next_start(1000) == Some(1300));
+        s.away = true;
+        assert!(!s.dim_is_old() && s.next_start(1000).is_none());
     }
 
     #[test]
